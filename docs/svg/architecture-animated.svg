@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500" width="100%" height="500">
+  <defs>
+    <linearGradient id="archBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#05140E"/>
+      <stop offset="100%" stop-color="#09271D"/>
+    </linearGradient>
+    <linearGradient id="conduitGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="50%" stop-color="#D97745"/>
+      <stop offset="100%" stop-color="#34D399"/>
+    </linearGradient>
+    <pattern id="archGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#34D399" stroke-opacity="0.05" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="500" rx="16" fill="url(#archBg)"/>
+  <rect width="1200" height="500" rx="16" fill="url(#archGrid)"/>
+  <rect x="1" y="1" width="1198" height="498" rx="15" fill="none" stroke="#34D399" stroke-opacity="0.22" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="48" y="46" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700" fill="#34D399" letter-spacing="1.5">EPOCLAIM • DETERMINISTIC 4-STAGE VERIFICATION ARCHITECTURE</text>
+  <line x1="48" y1="62" x2="1152" y2="62" stroke="#34D399" stroke-opacity="0.18" stroke-width="1"/>
+
+  <!-- Animated Conduit Line across the 4 stages -->
+  <line x1="165" y1="185" x2="1035" y2="185" stroke="url(#conduitGrad)" stroke-width="2.5" stroke-opacity="0.45"/>
+  <line x1="165" y1="185" x2="1035" y2="185" stroke="#34D399" stroke-width="2.5" stroke-dasharray="10 14">
+    <animate attributeName="stroke-dashoffset" from="48" to="0" dur="1.5s" repeatCount="indefinite"/>
+  </line>
+
+  <!-- Stage 01: DECOMPOSE -->
+  <g transform="translate(48, 92)">
+    <rect width="252" height="195" rx="12" fill="#0B2A1E" stroke="#34D399" stroke-opacity="0.45" stroke-width="1.5"/>
+    <text x="20" y="30" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#34D399">PHASE 01</text>
+    <circle cx="228" cy="26" r="4.5" fill="#34D399">
+      <animate attributeName="opacity" values="1;0.25;1" dur="2s" repeatCount="indefinite"/>
+    </circle>
+    <text x="20" y="60" font-family="system-ui, sans-serif" font-size="20" font-weight="800" fill="#F2E8D2">DECOMPOSE</text>
+    <text x="20" y="82" font-family="ui-monospace, monospace" font-size="10.5" fill="#E9A65C">Atomic Proposition Extraction</text>
+    <line x1="20" y1="96" x2="232" y2="96" stroke="#34D399" stroke-opacity="0.15"/>
+    <text x="20" y="118" font-family="system-ui, sans-serif" font-size="12" fill="#D6C7A9">• Splits compound AI answers</text>
+    <text x="20" y="138" font-family="system-ui, sans-serif" font-size="12" fill="#D6C7A9">• Extracts S-P-O triples &amp; spans</text>
+    <text x="20" y="158" font-family="system-ui, sans-serif" font-size="12" fill="#D6C7A9">• Classifies temporal sensitivity</text>
+    <rect x="20" y="170" width="212" height="16" rx="4" fill="#174332"/>
+    <text x="28" y="182" font-family="ui-monospace, monospace" font-size="9.5" fill="#86EFAC">Dependency + Hybrid LLM</text>
+  </g>
+
+  <!-- Stage 02: INVESTIGATE -->
+  <g transform="translate(332, 92)">
+    <rect width="252" height="195" rx="12" fill="#0B2A1E" stroke="#34D399" stroke-opacity="0.45" stroke-width="1.5"/>
+    <text x="20" y="30" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#34D399">PHASE 02</text>
+    <circle cx="228" cy="26" r="4.5" fill="#34D399">
+      <animate attributeName="opacity" values="1;0.25;1" dur="2s" begin="0.5s" repeatCount="indefinite"/>
+    </circle>
+    <text x="20" y="60" font-family="system-ui, sans-serif" font-size="20" font-weight="800" fill="#F2E8D2">INVESTIGATE</text>
+    <text x="20" y="82" font-family="ui-monospace, monospace" font-size="10.5" fill="#E9A65C">Multi-Clock Retrieval</text>
+    <line x1="20" y1="96" x2="232" y2="96" stroke="#34D399" stroke-opacity="0.15"/>
+    <text x="20" y="118" font-family="system-ui, sans-serif" font-size="12" fill="#D6C7A9">• Stance-neutral query gen</text>
+    <text x="20" y="138" font-family="system-ui, sans-serif" font-size="12" fill="#D6C7A9">• BM25 + Dense Vector Search</text>
+    <text x="20" y="158" font-family="system-ui, sans-serif" font-size="12" fill="#D6C7A9">• Tavily Live Web Consensus</text>
+    <rect x="20" y="170" width="212" height="16" rx="4" fill="#174332"/>
+    <text x="28" y="182" font-family="ui-monospace, monospace" font-size="9.5" fill="#86EFAC">Reciprocal Rank Fusion (k=60)</text>
+  </g>
+
+  <!-- Stage 03: VERIFY -->
+  <g transform="translate(616, 92)">
+    <rect width="252" height="195" rx="12" fill="#0B2A1E" stroke="#D97745" stroke-opacity="0.55" stroke-width="1.5"/>
+    <text x="20" y="30" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#E9A65C">PHASE 03</text>
+    <circle cx="228" cy="26" r="4.5" fill="#D97745">
+      <animate attributeName="opacity" values="1;0.25;1" dur="2s" begin="1s" repeatCount="indefinite"/>
+    </circle>
+    <text x="20" y="60" font-family="system-ui, sans-serif" font-size="20" font-weight="800" fill="#F2E8D2">VERIFY</text>
+    <text x="20" y="82" font-family="ui-monospace, monospace" font-size="10.5" fill="#E9A65C">Bitemporal NLI Reasoning</text>
+    <line x1="20" y1="96" x2="232" y2="96" stroke="#D97745" stroke-opacity="0.2"/>
+    <text x="20" y="118" font-family="system-ui, sans-serif" font-size="12" fill="#D6C7A9">• Half-life decay: 2^(-a / T_1/2)</text>
+    <text x="20" y="138" font-family="system-ui, sans-serif" font-size="12" fill="#D6C7A9">• 3-Way NLI (Entail / Contradict)</text>
+    <text x="20" y="158" font-family="system-ui, sans-serif" font-size="12" fill="#D6C7A9">• Bifrost / Gemini + Fallback</text>
+    <rect x="20" y="170" width="212" height="16" rx="4" fill="#2A1F18"/>
+    <text x="28" y="182" font-family="ui-monospace, monospace" font-size="9.5" fill="#FBBF24">Interval Bounds [t_start, t_end]</text>
+  </g>
+
+  <!-- Stage 04: CORRECT -->
+  <g transform="translate(900, 92)">
+    <rect width="252" height="195" rx="12" fill="#0B2A1E" stroke="#34D399" stroke-opacity="0.45" stroke-width="1.5"/>
+    <text x="20" y="30" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#34D399">PHASE 04</text>
+    <circle cx="228" cy="26" r="4.5" fill="#34D399">
+      <animate attributeName="opacity" values="1;0.25;1" dur="2s" begin="1.5s" repeatCount="indefinite"/>
+    </circle>
+    <text x="20" y="60" font-family="system-ui, sans-serif" font-size="20" font-weight="800" fill="#F2E8D2">CORRECT</text>
+    <text x="20" y="82" font-family="ui-monospace, monospace" font-size="10.5" fill="#E9A65C">Grounded Truth Synthesis</text>
+    <line x1="20" y1="96" x2="232" y2="96" stroke="#34D399" stroke-opacity="0.15"/>
+    <text x="20" y="118" font-family="system-ui, sans-serif" font-size="12" fill="#D6C7A9">• Reconstructs refuted claims</text>
+    <text x="20" y="138" font-family="system-ui, sans-serif" font-size="12" fill="#D6C7A9">• Inline [1] citation provenance</text>
+    <text x="20" y="158" font-family="system-ui, sans-serif" font-size="12" fill="#D6C7A9">• Forensic dossier &amp; diff view</text>
+    <rect x="20" y="170" width="212" height="16" rx="4" fill="#174332"/>
+    <text x="28" y="182" font-family="ui-monospace, monospace" font-size="9.5" fill="#86EFAC">Zero-Hallucination Revision</text>
+  </g>
+
+  <!-- Client Surfaces Layer -->
+  <line x1="48" y1="322" x2="1152" y2="322" stroke="#34D399" stroke-opacity="0.18" stroke-width="1"/>
+  <text x="48" y="352" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="700" fill="#D6C7A9" letter-spacing="1.2">DELIVERY SURFACES &amp; INFRASTRUCTURE</text>
+
+  <g transform="translate(48, 372)">
+    <rect width="260" height="96" rx="10" fill="#071D15" stroke="#28563F" stroke-width="1.2"/>
+    <text x="18" y="28" font-family="ui-monospace, monospace" font-size="10" fill="#34D399">WEB WORKBENCH</text>
+    <text x="18" y="52" font-family="system-ui, sans-serif" font-size="15" font-weight="700" fill="#F2E8D2">React 19 + Three.js</text>
+    <text x="18" y="74" font-family="system-ui, sans-serif" font-size="12" fill="#A8A29E">Cinematic Scroll &amp; Forensic Dossier</text>
+  </g>
+
+  <g transform="translate(330, 372)">
+    <rect width="260" height="96" rx="10" fill="#071D15" stroke="#28563F" stroke-width="1.2"/>
+    <text x="18" y="28" font-family="ui-monospace, monospace" font-size="10" fill="#D97745">BROWSER EXTENSION</text>
+    <text x="18" y="52" font-family="system-ui, sans-serif" font-size="15" font-weight="700" fill="#F2E8D2">Chrome MV3 SidePanel</text>
+    <text x="18" y="74" font-family="system-ui, sans-serif" font-size="12" fill="#A8A29E">Live ChatGPT &amp; Gemini Auditing</text>
+  </g>
+
+  <g transform="translate(612, 372)">
+    <rect width="260" height="96" rx="10" fill="#071D15" stroke="#28563F" stroke-width="1.2"/>
+    <text x="18" y="28" font-family="ui-monospace, monospace" font-size="10" fill="#34D399">BACKEND API</text>
+    <text x="18" y="52" font-family="system-ui, sans-serif" font-size="15" font-weight="700" fill="#F2E8D2">FastAPI + Pydantic v2</text>
+    <text x="18" y="74" font-family="system-ui, sans-serif" font-size="12" fill="#A8A29E">POST /api/v1/analyze &amp; SQLite WAL</text>
+  </g>
+
+  <g transform="translate(894, 372)">
+    <rect width="258" height="96" rx="10" fill="#071D15" stroke="#28563F" stroke-width="1.2"/>
+    <text x="18" y="28" font-family="ui-monospace, monospace" font-size="10" fill="#E9A65C">DEVELOPER SDKS</text>
+    <text x="18" y="52" font-family="system-ui, sans-serif" font-size="15" font-weight="700" fill="#F2E8D2">Python &amp; TypeScript</text>
+    <text x="18" y="74" font-family="system-ui, sans-serif" font-size="12" fill="#A8A29E">Typed Clients, Retries &amp; Benchmarks</text>
+  </g>
+</svg>

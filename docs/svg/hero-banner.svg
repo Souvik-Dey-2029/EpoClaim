@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="100%" height="320">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#04120C"/>
+      <stop offset="50%" stop-color="#09271D"/>
+      <stop offset="100%" stop-color="#061B13"/>
+    </linearGradient>
+    <radialGradient id="auroraGlow" cx="78%" cy="35%" r="55%">
+      <stop offset="0%" stop-color="#12B981" stop-opacity="0.28"/>
+      <stop offset="50%" stop-color="#174332" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#061B13" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="emberGlow" cx="20%" cy="80%" r="40%">
+      <stop offset="0%" stop-color="#D97745" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#061B13" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="accentLine" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#34D399" stop-opacity="0"/>
+      <stop offset="30%" stop-color="#34D399" stop-opacity="0.9"/>
+      <stop offset="70%" stop-color="#D97745" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#D97745" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#34D399" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="320" rx="16" fill="url(#bgGrad)"/>
+  <rect width="1200" height="320" rx="16" fill="url(#grid)"/>
+  <rect width="1200" height="320" rx="16" fill="url(#auroraGlow)"/>
+  <rect width="1200" height="320" rx="16" fill="url(#emberGlow)"/>
+  <rect x="1" y="1" width="1198" height="318" rx="15" fill="none" stroke="#34D399" stroke-opacity="0.25" stroke-width="1.5"/>
+
+  <!-- Animated Orbital Rings & Hourglass on Right -->
+  <g transform="translate(960, 160)">
+    <ellipse cx="0" cy="0" rx="115" ry="42" fill="none" stroke="#34D399" stroke-opacity="0.28" stroke-width="1.5" transform="rotate(-18)">
+      <animateTransform attributeName="transform" type="rotate" from="-18 0 0" to="342 0 0" dur="24s" repeatCount="indefinite"/>
+    </ellipse>
+    <ellipse cx="0" cy="0" rx="90" ry="32" fill="none" stroke="#D97745" stroke-opacity="0.35" stroke-width="1.2" stroke-dasharray="6 6" transform="rotate(24)">
+      <animateTransform attributeName="transform" type="rotate" from="24 0 0" to="-336 0 0" dur="18s" repeatCount="indefinite"/>
+    </ellipse>
+    <!-- Hourglass Core -->
+    <path d="M-28,-46 L28,-46 L8,-4 L8,4 L28,46 L-28,46 L-8,4 L-8,-4 Z" fill="#0B2E22" stroke="#34D399" stroke-width="2"/>
+    <path d="M-18,-36 L18,-36 L4,-8 L-4,-8 Z" fill="#34D399" fill-opacity="0.45">
+      <animate attributeName="fill-opacity" values="0.25;0.65;0.25" dur="3.5s" repeatCount="indefinite"/>
+    </path>
+    <path d="M-18,36 L18,36 L4,12 L-4,12 Z" fill="#D97745" fill-opacity="0.65">
+      <animate attributeName="fill-opacity" values="0.4;0.85;0.4" dur="3.5s" repeatCount="indefinite"/>
+    </path>
+    <circle cx="0" cy="0" r="3" fill="#F0E5CE">
+      <animate attributeName="cy" values="-6;10;-6" dur="2.2s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="1;0.3;1" dur="2.2s" repeatCount="indefinite"/>
+    </circle>
+  </g>
+
+  <!-- Eyebrow Tag -->
+  <g transform="translate(64, 58)">
+    <rect x="0" y="0" width="290" height="26" rx="13" fill="#174332" stroke="#34D399" stroke-opacity="0.4" stroke-width="1"/>
+    <circle cx="16" cy="13" r="4" fill="#34D399">
+      <animate attributeName="opacity" values="1;0.3;1" dur="2s" repeatCount="indefinite"/>
+    </circle>
+    <text x="28" y="17" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600" fill="#F0E5CE" letter-spacing="1.2">TEMPORAL VERIFICATION ENGINE</text>
+  </g>
+
+  <!-- Main Title -->
+  <text x="64" y="148" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="64" font-weight="900" fill="#F2E8D2" letter-spacing="-1.5">EPOCLAIM<tspan fill="#D97745">.</tspan></text>
+
+  <!-- Tagline -->
+  <text x="64" y="192" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="22" font-weight="700" fill="#34D399" letter-spacing="0.5">AI ANSWERS AGE. TRUTH SHOULD NOT.</text>
+
+  <!-- Subtitle -->
+  <text x="64" y="232" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="14.5" fill="#D6C7A9">Deconstructs AI responses into atomic propositions, audits temporal validity intervals</text>
+  <text x="64" y="254" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="14.5" fill="#D6C7A9">against live consensus, and synthesizes citation-grounded truth.</text>
+
+  <!-- Bottom Accent Line -->
+  <rect x="64" y="286" width="720" height="2" fill="url(#accentLine)"/>
+</svg>

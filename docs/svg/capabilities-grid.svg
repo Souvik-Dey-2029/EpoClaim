@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="100%" height="300">
+  <defs>
+    <linearGradient id="cardBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0D2D1F"/>
+      <stop offset="100%" stop-color="#061B13"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="300" rx="14" fill="#04120C"/>
+
+  <!-- Card 1 -->
+  <g transform="translate(16, 16)">
+    <rect width="378" height="126" rx="10" fill="url(#cardBg)" stroke="#34D399" stroke-opacity="0.32"/>
+    <text x="20" y="32" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#34D399">01 • ATOMIC DECOMPOSITION</text>
+    <text x="20" y="58" font-family="system-ui, sans-serif" font-size="16" font-weight="700" fill="#F2E8D2">Zero Evidence Bleeding</text>
+    <text x="20" y="82" font-family="system-ui, sans-serif" font-size="12.5" fill="#D6C7A9">Splits compound AI answers into standalone</text>
+    <text x="20" y="100" font-family="system-ui, sans-serif" font-size="12.5" fill="#D6C7A9">S-P-O propositions with exact character spans.</text>
+  </g>
+
+  <!-- Card 2 -->
+  <g transform="translate(411, 16)">
+    <rect width="378" height="126" rx="10" fill="url(#cardBg)" stroke="#34D399" stroke-opacity="0.32"/>
+    <text x="20" y="32" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#34D399">02 • STANCE-NEUTRAL RRF</text>
+    <text x="20" y="58" font-family="system-ui, sans-serif" font-size="16" font-weight="700" fill="#F2E8D2">BM25 + Dense Vectors (k=60)</text>
+    <text x="20" y="82" font-family="system-ui, sans-serif" font-size="12.5" fill="#D6C7A9">Retrieves both supporting and refuting</text>
+    <text x="20" y="100" font-family="system-ui, sans-serif" font-size="12.5" fill="#D6C7A9">evidence without confirmation bias.</text>
+  </g>
+
+  <!-- Card 3 -->
+  <g transform="translate(806, 16)">
+    <rect width="378" height="126" rx="10" fill="url(#cardBg)" stroke="#D97745" stroke-opacity="0.4"/>
+    <text x="20" y="32" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#E9A65C">03 • TRUE HALF-LIFE DECAY</text>
+    <text x="20" y="58" font-family="system-ui, sans-serif" font-size="16" font-weight="700" fill="#F2E8D2">F(a) = 2^(-a / T_1/2)</text>
+    <text x="20" y="82" font-family="system-ui, sans-serif" font-size="12.5" fill="#D6C7A9">Models exponential staleness for volatile facts</text>
+    <text x="20" y="100" font-family="system-ui, sans-serif" font-size="12.5" fill="#D6C7A9">while preserving historical invariants.</text>
+  </g>
+
+  <!-- Card 4 -->
+  <g transform="translate(16, 158)">
+    <rect width="378" height="126" rx="10" fill="url(#cardBg)" stroke="#34D399" stroke-opacity="0.32"/>
+    <text x="20" y="32" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#34D399">04 • BITEMPORAL REASONING</text>
+    <text x="20" y="58" font-family="system-ui, sans-serif" font-size="16" font-weight="700" fill="#F2E8D2">Dual-Clock Epoch Auditing</text>
+    <text x="20" y="82" font-family="system-ui, sans-serif" font-size="12.5" fill="#D6C7A9">Separates event valid time from document</text>
+    <text x="20" y="100" font-family="system-ui, sans-serif" font-size="12.5" fill="#D6C7A9">publication time and evaluation_as_of.</text>
+  </g>
+
+  <!-- Card 5 -->
+  <g transform="translate(411, 158)">
+    <rect width="378" height="126" rx="10" fill="url(#cardBg)" stroke="#D97745" stroke-opacity="0.4"/>
+    <text x="20" y="32" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#E9A65C">05 • CHROME EXTENSION (MV3)</text>
+    <text x="20" y="58" font-family="system-ui, sans-serif" font-size="16" font-weight="700" fill="#F2E8D2">In-Session AI Fact Guard</text>
+    <text x="20" y="82" font-family="system-ui, sans-serif" font-size="12.5" fill="#D6C7A9">Auto-detects ChatGPT &amp; Gemini responses</text>
+    <text x="20" y="100" font-family="system-ui, sans-serif" font-size="12.5" fill="#D6C7A9">with live side-panel &amp; floating verdict pills.</text>
+  </g>
+
+  <!-- Card 6 -->
+  <g transform="translate(806, 158)">
+    <rect width="378" height="126" rx="10" fill="url(#cardBg)" stroke="#34D399" stroke-opacity="0.32"/>
+    <text x="20" y="32" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#34D399">06 • GROUNDED SYNTHESIS</text>
+    <text x="20" y="58" font-family="system-ui, sans-serif" font-size="16" font-weight="700" fill="#F2E8D2">Citation-Backed Revisions</text>
+    <text x="20" y="82" font-family="system-ui, sans-serif" font-size="12.5" fill="#D6C7A9">Reconstructs outdated or contradicted claims</text>
+    <text x="20" y="100" font-family="system-ui, sans-serif" font-size="12.5" fill="#D6C7A9">strictly from retrieved authoritative sources.</text>
+  </g>
+</svg>

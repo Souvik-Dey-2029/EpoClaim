@@ -1,14 +1,20 @@
-# EpoClaim
+<div align="center">
+  <img src="docs/svg/hero-banner.svg" alt="EpoClaim — Temporal Verification Engine" width="100%" />
+</div>
 
-> **AI ANSWERS AGE. WE VERIFY WHAT'S TRUE NOW.**
+<div align="center">
+  <br />
+  <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.10%2B-09271D?style=for-the-badge&logo=python&logoColor=34D399" alt="Python" /></a>
+  <a href="https://fastapi.tiangolo.com/"><img src="https://img.shields.io/badge/FastAPI-0.115%2B-09271D?style=for-the-badge&logo=fastapi&logoColor=34D399" alt="FastAPI" /></a>
+  <a href="https://react.dev/"><img src="https://img.shields.io/badge/React-19-09271D?style=for-the-badge&logo=react&logoColor=34D399" alt="React 19" /></a>
+  <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-5.7%2B-09271D?style=for-the-badge&logo=typescript&logoColor=34D399" alt="TypeScript" /></a>
+  <a href="https://threejs.org/"><img src="https://img.shields.io/badge/Three.js-WebGL-09271D?style=for-the-badge&logo=three.js&logoColor=34D399" alt="Three.js" /></a>
+  <a href="extension/"><img src="https://img.shields.io/badge/Chrome_Extension-MV3-09271D?style=for-the-badge&logo=googlechrome&logoColor=D97745" alt="Chrome Extension MV3" /></a>
+  <a href="backend/tests/"><img src="https://img.shields.io/badge/Tests-201_Passed-34D399?style=for-the-badge&logo=pytest&logoColor=061B13" alt="Tests" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-D97745?style=for-the-badge" alt="License" /></a>
+</div>
 
-[![Python](https://img.shields.io/badge/Python-3.10%2B-0d2d1f?style=flat-square&logo=python&logoColor=5cdb95)](https://www.python.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-0d2d1f?style=flat-square&logo=fastapi&logoColor=5cdb95)](https://fastapi.tiangolo.com/)
-[![React](https://img.shields.io/badge/React-19-0d2d1f?style=flat-square&logo=react&logoColor=5cdb95)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.7%2B-0d2d1f?style=flat-square&logo=typescript&logoColor=5cdb95)](https://www.typescriptlang.org/)
-[![Three.js](https://img.shields.io/badge/Three.js-WebGL-0d2d1f?style=flat-square&logo=three.js&logoColor=5cdb95)](https://threejs.org/)
-[![License](https://img.shields.io/badge/License-Apache--2.0-0d2d1f?style=flat-square)](LICENSE)
-[![Tests](https://img.shields.io/badge/Tests-201%20Passed-5cdb95?style=flat-square&logo=pytest&logoColor=071610)](backend/tests/)
+<br />
 
 **EpoClaim** is a research-grade temporal freshness and factual verification engine for AI-generated answers. It dissects compound assertions into atomic propositions, retrieves stance-neutral evidence across time, models exponential information decay, and mathematically resolves whether an answer is actively supported, superseded, or completely contradicted by current reality.
 
@@ -17,69 +23,68 @@
 ## Screenshot Gallery
 
 | Overview & Temporal Hourglass | Forensic Answer Analyzer |
-|:---:|:---:|
+| :---: | :---: |
 | <img src="docs/images/01_overview_landing.png" width="100%" alt="Overview & Temporal Hourglass View" /> | <img src="docs/images/02_answer_analyzer.png" width="100%" alt="Forensic Answer Analyzer View" /> |
-| *Landing overview featuring the interactive 3D WebGL temporal collision hourglass* | *Main analysis engine displaying decomposed propositions, timeline drift, and grounded corrections* |
+| *Cinematic scroll landing featuring the interactive 3D WebGL temporal collision hourglass* | *Forensic workspace displaying decomposed propositions, S-P-O chains, and grounded revisions* |
 | **Benchmark Suite & Provenance** | **Developer Hub & SDK Quickstarts** |
 | <img src="docs/images/03_benchmark_suite.png" width="100%" alt="Benchmark Suite & Empirical Metrics" /> | <img src="docs/images/04_developer_hub.png" width="100%" alt="Developer Hub & Integration Specification" /> |
 | *18-scenario stress harness with transparent runtime provenance and 5×5 confusion matrix* | *Interactive REST explorer, API keys, rate limiters, and Python / TypeScript SDK integration hub* |
 
----
-
-## About EpoClaim
-
-Large Language Models frequently produce answers that were factually true during pre-training but have since become obsolete due to executive succession, software releases, or regulatory shifts. Conventional fact-checkers fail because they treat facts as static and time-invariant.
-
-EpoClaim solves this through temporal-aware verification:
-1. **Decomposes** complex answers into atomic predicate-argument propositions with exact character spans.
-2. **Retrieves** corroborating and refuting evidence using stance-neutral Reciprocal Rank Fusion (RRF).
-3. **Applies True Half-Life Decay**: Models evidence age using strict exponential decay:
-   $$F(a) = 2^{-a \,/\, T_{1/2}} = \exp\!\left(-\frac{\ln 2 \cdot a}{T_{1/2}}\right)$$
-4. **Distinguishes Temporal Invariance from Decay**: Historical milestones (e.g. Apollo 11) retain full validity, while volatile facts decay unless corroborated by current evidence.
-5. **Issues Auditable Verdicts**: Assigns `SUPPORTED`, `CONTRADICTED`, `OUTDATED`, `PARTIALLY_SUPPORTED`, or `INSUFFICIENT_EVIDENCE` accompanied by evidence citations and grounded corrections.
+<div align="center">
+  <br />
+  <strong>Chrome Extension (Manifest V3) — Live ChatGPT &amp; Gemini Fact-Checking</strong>
+  <br /><br />
+  <img src="docs/images/05_chrome_extension.png" width="92%" alt="EpoClaim Chrome Extension SidePanel & Notification Card on ChatGPT" />
+  <br />
+  <em>Real-time DOM observation on ChatGPT &amp; Gemini with floating verdict cards, atomic claim breakdown, and citation-backed revisions</em>
+</div>
 
 ---
 
 ## Core Capabilities
 
-- **Atomic Proposition Decomposition**: Splits multi-sentence assertions and contrastive clauses into atomic propositions without evidence bleeding.
-- **Stance-Neutral Evidence Retrieval**: Combines BM25 lexical search with dense vector scoring via Reciprocal Rank Fusion ($k=60$) so contradictory evidence is never suppressed.
-- **Temporal Supersedence Engine**: Dynamically detects when newer authoritative facts invalidate previous valid states.
-- **Bitemporal Reasoning**: Separates event valid time from document publication time and transaction time (`evaluation_as_of`).
-- **Grounded Correction Synthesis**: Generates factual corrections grounded strictly in authoritative citations with zero speculative filler.
-- **Empirical Benchmark Suite**: Evaluates 18 dual-modality scenarios across 36 trials with exact versus policy-normalized accuracy metrics.
-- **Transparent Provenance**: Telemetry discloses whether evaluations executed via live search, configured LLMs, or bounded deterministic fallbacks.
-- **Multi-Client SDK Support**: Full-featured Python and TypeScript client libraries with built-in retry and budget-cap safeguards.
+<div align="center">
+  <img src="docs/svg/capabilities-grid.svg" alt="EpoClaim Core Capabilities" width="100%" />
+</div>
+
+- **Atomic Proposition Decomposition**: Splits multi-sentence assertions and contrastive clauses into standalone S-P-O propositions with exact character spans and zero evidence bleeding.
+- **Stance-Neutral Evidence Retrieval**: Combines `BM25Okapi` lexical search with dense semantic vector scoring via Reciprocal Rank Fusion ($k=60$) and live **Tavily** web consensus so contradictory evidence is never suppressed.
+- **True Half-Life Decay**: Models evidence age using strict exponential decay:
+  $$F(a) = 2^{-a \,/\, T_{1/2}} = \exp\!\left(-\frac{\ln 2 \cdot a}{T_{1/2}}\right)$$
+- **Bitemporal Reasoning**: Separates event valid time from document publication time and transaction time (`evaluation_as_of`), distinguishing historical invariants (e.g., Apollo 11) from volatile facts (e.g., executive leadership, software releases).
+- **Grounded Correction Synthesis**: Reconstructs refuted or outdated claims strictly from retrieved authoritative citations with zero speculative filler.
+- **Auditable Verdicts**: Issues `SUPPORTED`, `CONTRADICTED`, `OUTDATED`, `PARTIALLY_SUPPORTED`, or `INSUFFICIENT_EVIDENCE` with confidence bounds and traceable provenance.
 
 ---
 
-## Technology Stack
+## Animated System Architecture
 
-```
-Frontend Architecture         Backend Pipeline              AI & Algorithmic Core
-─────────────────────         ────────────────              ─────────────────────
-React 19 (TypeScript)         FastAPI & Uvicorn             BM25Okapi (rank-bm25)
-Vite 8 & Rolldown Bundler     Pydantic v2 (Strict Typing)   Dense Semantic Vector Search
-Three.js (WebGL Visuals)      SQLite (WAL Persistence)      Reciprocal Rank Fusion (RRF)
-Lucide Icons & Tailwind CSS   HTTPX (Async Networking)      Deterministic Fallback Verifier
-```
+<div align="center">
+  <img src="docs/svg/architecture-animated.svg" alt="EpoClaim Animated 4-Stage Architecture" width="100%" />
+</div>
 
-- **Frontend**: React 19, TypeScript 5.7+, Vite 8, Three.js (interactive 3D particle canvas), vanilla CSS tokens.
-- **Backend**: Python 3.10+ (tested on Python 3.13), FastAPI 0.115+, Pydantic v2 Settings & Schemas, Uvicorn ASGI.
-- **Retrieval & Verification**: `rank-bm25`, vector space dense retrieval, Reciprocal Rank Fusion, Bifrost Gemini API client with graceful deterministic NLI fallback.
-- **Storage & Infrastructure**: SQLite with persistent write-ahead logging (WAL), local token cache, Tavily rate-limited search client.
+---
+
+## Chrome Extension (Manifest V3)
+
+EpoClaim ships with a production-ready **Chrome Extension** (`extension/`) that brings real-time temporal verification directly into **ChatGPT** (`chatgpt.com`, `chat.openai.com`) and **Google Gemini** (`gemini.google.com`):
+
+- **Live AI Monitoring**: Automatically detects completed assistant responses via DOM completion observers, or trigger manually with `Ctrl+Shift+Y` (`Cmd+Shift+Y` on macOS).
+- **Side Panel & Floating Verdict Pill**: Displays the overall verdict, grounded confidence score, atomic claim breakdown, and a one-click **Copy** primary revised answer.
+- **In-Extension Setup Guide & Settings**: Configure custom backend endpoints, API keys, and reset to production defaults (`https://epoclaim.onrender.com`) directly from the extension options page.
+- **Distributable Package**: Built into `frontend/public/downloads/epoclaim-extension.zip` for direct download from the EpoClaim web app.
 
 ---
 
 ## Benchmark Snapshot
 
-EpoClaim is evaluated against an 18-scenario (36 dual-modality trial) empirical test suite executing end-to-end through `EpoClaimPipeline`:
+EpoClaim is evaluated against an **18-scenario (36 dual-modality trial)** empirical test suite executing end-to-end through `EpoClaimPipeline`:
 
 | Metric | Measured Score | 95% Wilson Confidence Interval | Evaluated Population |
 | :--- | :---: | :---: | :--- |
 | **Parent Verdict Accuracy** | **100.0%** (36 / 36) | [90.36%, 100.0%] | All evaluated trial scenarios |
 | **Exact Verdict Accuracy** | **97.22%** (35 / 36) | [85.83%, 99.51%] | Exact string equality (`exact_pass`) |
-| **Normalized Verdict Accuracy**| **100.0%** (36 / 36) | [90.36%, 100.0%] | Validated temporal equivalence policy |
+| **Normalized Verdict Accuracy** | **100.0%** (36 / 36) | [90.36%, 100.0%] | Validated temporal equivalence policy |
 | **Stale Detection Rate** | **100.0%** (6 / 6) | [60.97%, 100.0%] | Superseded/stale ground truth |
 | **Fresh Acceptance Rate** | **100.0%** (16 / 16) | [80.64%, 100.0%] | Fresh supported statements |
 | **False Stale Rate** | **0.0%** (0 / 18) | [0.0%, 17.59%] | Fresh assertions penalized |
@@ -90,40 +95,15 @@ EpoClaim is evaluated against an 18-scenario (36 dual-modality trial) empirical 
 
 ---
 
-## Architecture
+## Technology Stack
 
-```mermaid
-flowchart TD
-    classDef input fill:#0d2d1f,stroke:#5cdb95,stroke-width:1px,color:#e8f5e9
-    classDef engine fill:#071610,stroke:#2e7d32,stroke-width:1px,color:#ffffff
-    classDef output fill:#1b3d2f,stroke:#81c784,stroke-width:1px,color:#ffffff
-
-    A["User Prompt & Answer"]:::input --> B["Claim Extraction & Decomposition"]:::engine
-    B --> C["Atomic Propositions & Character Spans"]:::engine
-    C --> D["Temporal Sensitivity Classification"]:::engine
-    
-    D --> E["Stance-Neutral Query Generation"]:::engine
-    E --> F["Dual Retrieval: BM25 + Dense Vectors"]:::engine
-    F --> G["Reciprocal Rank Fusion (k=60)"]:::engine
-    
-    G --> H["Evidence Decay & Half-Life Calculation"]:::engine
-    H --> I["3-Way Semantic & Temporal NLI Verifier"]:::engine
-    
-    I --> J["Proposition-Level Verdict Aggregation"]:::output
-    J --> K["Parent Verdict & Grounded Correction"]:::output
-    K --> L["Audit Report & Interactive Visualizer"]:::output
-```
-
----
-
-## Developer
-
-**Souvik Dey — Lead Architect & Developer**
-
-Researched, architected, and engineered EpoClaim, including its temporal decay mathematics, proposition decomposition engine, stance-neutral evidence reranker, bitemporal evaluation suite, SDKs, and forensic web interface.
-
-- **GitHub Profile**: [@Souvik-Dey-2029](https://github.com/Souvik-Dey-2029)
-- **Repository**: [https://github.com/Souvik-Dey-2029/EpoClaim](https://github.com/Souvik-Dey-2029/EpoClaim)
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend** | React 19, TypeScript 5.7+, Vite 8 (Rolldown), Three.js (WebGL 3D Hourglass), GSAP ScrollTrigger, Vanilla CSS Tokens |
+| **Backend** | Python 3.10+ (tested on 3.13), FastAPI 0.115+, Pydantic v2 Settings & Schemas, Uvicorn ASGI |
+| **Retrieval & AI** | `rank-bm25` (BM25Okapi), Dense Semantic Vector Search, Reciprocal Rank Fusion ($k=60$), Tavily Live Search, Bifrost / Gemini NLI + Deterministic Fallback |
+| **Extension & SDKs** | Chrome Manifest V3 (React + Vite IIFE/ESM), Python SDK (`sdks/python`), TypeScript SDK (`sdks/typescript`) |
+| **Persistence** | SQLite with persistent Write-Ahead Logging (WAL) & credit-cap ledger |
 
 ---
 
@@ -131,8 +111,8 @@ Researched, architected, and engineered EpoClaim, including its temporal decay m
 
 ### Prerequisites
 
-- Python 3.10+ (tested on Python 3.13)
-- Node.js 18+ and npm
+- **Python 3.10+** (tested on Python 3.13)
+- **Node.js 18+** and `npm`
 
 ### 1. Installation
 
@@ -157,7 +137,7 @@ cd ..
 ```bash
 copy backend\.env.example backend\.env
 ```
-*(Optional) Configure `EPOCLAIM_TAVILY_API_KEY` for live search. If omitted, EpoClaim defaults cleanly to offline deterministic reference mode.*
+*(Optional) Configure `EPOCLAIM_TAVILY_API_KEY` for live web search or `EPOCLAIM_BIFROST_BASE_URL` for LLM semantic assessment. If omitted, EpoClaim defaults cleanly to offline deterministic reference mode.*
 
 ### 3. Running EpoClaim
 
@@ -175,10 +155,28 @@ npm run dev
 ```
 - Open your browser at `http://localhost:5173`
 
+**Build Chrome Extension:**
+```bash
+cd extension
+npm run build
+```
+- Compiled unpacked extension is output to `extension/dist/` and packaged to `frontend/public/downloads/epoclaim-extension.zip`.
+
 **Run Test Suite:**
 ```bash
 python -m pytest backend/tests -v
 ```
+
+---
+
+## Developer
+
+**Souvik Dey — Lead Architect & Developer**
+
+Researched, architected, and engineered EpoClaim, including its temporal decay mathematics, proposition decomposition engine, stance-neutral evidence reranker, bitemporal evaluation suite, Chrome Extension, SDKs, and forensic web interface.
+
+- **GitHub Profile**: [@Souvik-Dey-2029](https://github.com/Souvik-Dey-2029)
+- **Repository**: [https://github.com/Souvik-Dey-2029/EpoClaim](https://github.com/Souvik-Dey-2029/EpoClaim)
 
 ---
 
