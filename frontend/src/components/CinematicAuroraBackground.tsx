@@ -337,12 +337,11 @@ export function CinematicAuroraBackground() {
               baseLight *= Math.max(0.12, 1.0 - botFade * 0.70);
             }
 
-            // Fluted vertical modulation
-            // On mobile (w <= 768), soften fluting significantly to avoid dense barcode-like stripes
+            // Fluted vertical modulation — kept subtle for deep cinematic contrast
             const isMobileScreen = w <= 768;
-            const fluteWeight = isMobileScreen ? 0.12 : 0.64;
-            const baseWeight = isMobileScreen ? 0.88 : 0.36;
-            let totalLight = baseLight * (baseWeight + fluteWeight * fluteVal) + brushSheen;
+            const fluteWeight = isMobileScreen ? 0.08 : 0.16;
+            const baseWeight = isMobileScreen ? 0.92 : 0.84;
+            let totalLight = (baseLight * (baseWeight + fluteWeight * fluteVal) + brushSheen) * 0.42;
 
             // Atmospheric Emerald Aurora Palette Mapping:
             // Base shadow: #020805

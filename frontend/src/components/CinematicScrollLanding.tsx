@@ -109,6 +109,12 @@ export function CinematicScrollLanding({
   const [isMobile, setIsMobile] = useState(false);
   const [activeCodeTab, setActiveCodeTab] = useState<"ts" | "py" | "curl">("ts");
   const [activePipelineStep, setActivePipelineStep] = useState(0);
+  const [cinemaRevealed, setCinemaRevealed] = useState(false);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setCinemaRevealed(true), 450);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   // Determine which stage the user is currently in
   const activeStageIdx = (() => {
@@ -267,6 +273,42 @@ export function CinematicScrollLanding({
       }`}
       ref={containerRef}
     >
+      {/* Cinema Opening Curtain Reveal */}
+      {!isReducedMotion && (
+        <div
+          aria-hidden="true"
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 90,
+            background: "radial-gradient(circle at 50% 45%, #0a241b 0%, #030b08 75%)",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: "0.75rem",
+            opacity: cinemaRevealed ? 0 : 1,
+            transform: cinemaRevealed ? "scale(1.04)" : "scale(1)",
+            pointerEvents: "none",
+            transition: "opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1)",
+          }}
+        >
+          <EpoClaimLogo size={42} />
+          <span
+            style={{
+              fontSize: "0.72rem",
+              letterSpacing: "0.32em",
+              textTransform: "uppercase",
+              color: "#34d399",
+              opacity: 0.85,
+              fontWeight: 600,
+            }}
+          >
+            EPOCLAIM
+          </span>
+        </div>
+      )}
+
       {/* ────────────────────────────────────────────────────────────────────
           STICKY CINEMATIC WORLD
           The world is sticky and clips nothing — overflow: hidden only on the

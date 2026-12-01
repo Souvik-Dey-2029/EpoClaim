@@ -11,12 +11,12 @@ interface EngineStartupModalProps {
 }
 
 const ROTATING_MESSAGES = [
-  "Establishing secure connection",
-  "Waking verification engine",
-  "Initializing temporal reasoning",
-  "Preparing evidence pipeline",
-  "Loading analyzer workspace",
-  "Verification engine ready",
+  "Starting EpoClaim workspace",
+  "Preparing temporal reasoning",
+  "Loading evidence pipeline",
+  "Connecting verification services",
+  "Almost ready",
+  "EpoClaim is ready",
 ];
 
 export const EngineStartupModal: React.FC<EngineStartupModalProps> = ({
@@ -76,7 +76,7 @@ export const EngineStartupModal: React.FC<EngineStartupModalProps> = ({
       if (sec >= timeoutSeconds && !isHealthyRef.current) {
         setIsTimedOut(true);
         setErrorMessage(
-          "Backend instance cold start is taking longer than expected. Render free web services take up to 60-90s to spin up."
+          "Workspace initialization is taking longer than expected. You can retry or enter the offline workspace."
         );
       }
     }, 1000);
@@ -192,7 +192,7 @@ export const EngineStartupModal: React.FC<EngineStartupModalProps> = ({
           EPOCLAIM
         </h2>
         <div className="startup-subheading">
-          INITIALIZING TEMPORAL VERIFICATION ENGINE
+          GETTING STARTED WITH EPOCLAIM
         </div>
 
         {/* Staged illustrative progress indicator */}
@@ -215,16 +215,55 @@ export const EngineStartupModal: React.FC<EngineStartupModalProps> = ({
           </div>
         </div>
 
-        {/* Context description */}
-        <p className="startup-info-note">
-          EpoClaim evaluates temporal validity and chronological supersedence{" "}
-          <span className="highlight">(T₂ &gt; T₁)</span>. On free cloud instances,
-          inactive services spin down to conserve compute and spin up dynamically on demand.
-        </p>
+        {/* Animated Getting Started Highlights */}
+        <div
+          className="startup-getting-started"
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(3, 1fr)",
+            gap: "0.5rem",
+            marginTop: "0.75rem",
+            marginBottom: "0.75rem",
+            textAlign: "left",
+          }}
+        >
+          {[
+            { step: "01", title: "Capture", desc: "Paste or auto-detect AI answers" },
+            { step: "02", title: "Verify", desc: "Check claims against live evidence" },
+            { step: "03", title: "Correct", desc: "Get grounded, up-to-date answers" },
+          ].map((item, idx) => (
+            <div
+              key={item.step}
+              style={{
+                padding: "0.55rem 0.6rem",
+                borderRadius: "8px",
+                background:
+                  messageIndex % 3 === idx
+                    ? "rgba(16, 185, 129, 0.14)"
+                    : "rgba(255, 255, 255, 0.03)",
+                border:
+                  messageIndex % 3 === idx
+                    ? "1px solid rgba(52, 211, 153, 0.45)"
+                    : "1px solid rgba(255, 255, 255, 0.08)",
+                transition: "all 0.35s ease",
+              }}
+            >
+              <div style={{ fontSize: "0.65rem", fontWeight: 700, color: "#34d399" }}>
+                STEP {item.step}
+              </div>
+              <div style={{ fontSize: "0.78rem", fontWeight: 600, color: "#f8fafc", marginTop: "2px" }}>
+                {item.title}
+              </div>
+              <div style={{ fontSize: "0.68rem", color: "#94a3b8", marginTop: "2px", lineHeight: 1.25 }}>
+                {item.desc}
+              </div>
+            </div>
+          ))}
+        </div>
 
         {elapsedSeconds > 0 && !isTimedOut && !isReady && (
           <div className="startup-timer-tag">
-            Connecting to backend... {elapsedSeconds}s elapsed
+            Preparing your workspace... {elapsedSeconds}s
           </div>
         )}
 
@@ -238,7 +277,7 @@ export const EngineStartupModal: React.FC<EngineStartupModalProps> = ({
                 className="startup-retry-btn"
                 onClick={startSequence}
               >
-                ↻ Retry Wakeup Probe
+                ↻ Retry Connection
               </button>
               <button
                 type="button"
