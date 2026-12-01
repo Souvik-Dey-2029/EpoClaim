@@ -9,6 +9,9 @@ import { LandingHero } from "./components/LandingHero";
 import { AnalyzerWorkspace } from "./components/AnalyzerWorkspace";
 import { BenchmarkSuiteView } from "./components/BenchmarkSuiteView";
 import { DeveloperHubView } from "./components/DeveloperHubView";
+import { MobileAnalyzerPage } from "./components/mobile/MobileAnalyzerPage";
+import { MobileBenchmarkPage } from "./components/mobile/MobileBenchmarkPage";
+import { MobileDeveloperPage } from "./components/mobile/MobileDeveloperPage";
 import { EngineStartupModal } from "./components/EngineStartupModal";
 import { ChromeExtensionModal } from "./components/ChromeExtensionModal";
 import { CHROME_EXTENSION_STORE_URL } from "./config";
@@ -77,6 +80,17 @@ export function App() {
 
   // Chrome Extension Modal state
   const [isExtensionModalOpen, setIsExtensionModalOpen] = useState(false);
+
+  // Mobile viewport detection for dedicated mobile page components
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== "undefined" ? window.innerWidth <= 768 : false
+  );
+
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth <= 768);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
 
   // Handle browser popstate (back / forward navigation)
   useEffect(() => {
@@ -253,7 +267,7 @@ export function App() {
           Landing: Immersive Dark Emerald Aurora Environment
           Workspace: Deep Charcoal Technical Canvas (NO Aurora)
           ────────────────────────────────────────────────────────────────────────── */}
-      {isLanding ? <CinematicAuroraBackground /> : <WorkspaceBackground />}
+      {isLanding || isMobile ? <CinematicAuroraBackground /> : <WorkspaceBackground />}
 
       <div className="app-experience-container">
         {/* ──────────────────────────────────────────────────────────────────────────
@@ -299,39 +313,69 @@ export function App() {
           )}
 
           {currentRoute === "analyzer" && (
-            <AnalyzerWorkspace
-              prompt={prompt}
-              setPrompt={setPrompt}
-              responseText={responseText}
-              setResponseText={setResponseText}
-              contextDocs={contextDocs}
-              setContextDocs={setContextDocs}
-              enableLiveSearch={enableLiveSearch}
-              setEnableLiveSearch={setEnableLiveSearch}
-              loading={loading}
-              error={error}
-              report={report}
-              selectedClaim={selectedClaim}
-              setSelectedClaim={setSelectedClaim}
-              tavilyStatus={tavilyStatus}
-              presets={PRESET_SCENARIOS}
-              onAnalyze={handleAnalyze}
-              engineOnline={health?.status === "healthy"}
-              engineChecking={healthChecking}
-            />
+            isMobile ? (
+              <MobileAnalyzerPage
+                prompt={prompt}
+                setPrompt={setPrompt}
+                responseText={responseText}
+                setResponseText={setResponseText}
+                contextDocs={contextDocs}
+                setContextDocs={setContextDocs}
+                enableLiveSearch={enableLiveSearch}
+                setEnableLiveSearch={setEnableLiveSearch}
+                loading={loading}
+                error={error}
+                report={report}
+                selectedClaim={selectedClaim}
+                setSelectedClaim={setSelectedClaim}
+                tavilyStatus={tavilyStatus}
+                presets={PRESET_SCENARIOS}
+                onAnalyze={handleAnalyze}
+              />
+            ) : (
+              <AnalyzerWorkspace
+                prompt={prompt}
+                setPrompt={setPrompt}
+                responseText={responseText}
+                setResponseText={setResponseText}
+                contextDocs={contextDocs}
+                setContextDocs={setContextDocs}
+                enableLiveSearch={enableLiveSearch}
+                setEnableLiveSearch={setEnableLiveSearch}
+                loading={loading}
+                error={error}
+                report={report}
+                selectedClaim={selectedClaim}
+                setSelectedClaim={setSelectedClaim}
+                tavilyStatus={tavilyStatus}
+                presets={PRESET_SCENARIOS}
+                onAnalyze={handleAnalyze}
+                engineOnline={health?.status === "healthy"}
+                engineChecking={healthChecking}
+              />
+            )
           )}
 
           {currentRoute === "benchmark" && (
-            <BenchmarkSuiteView
-              benchmarking={benchmarking}
-              benchmarkResult={benchmarkResult}
-              benchError={benchError}
-              onRunBenchmark={handleRunBenchmark}
-            />
+            isMobile ? (
+              <MobileBenchmarkPage
+                benchmarking={benchmarking}
+                benchmarkResult={benchmarkResult}
+                benchError={benchError}
+                onRunBenchmark={handleRunBenchmark}
+              />
+            ) : (
+              <BenchmarkSuiteView
+                benchmarking={benchmarking}
+                benchmarkResult={benchmarkResult}
+                benchError={benchError}
+                onRunBenchmark={handleRunBenchmark}
+              />
+            )
           )}
 
           {currentRoute === "developers" && (
-            <DeveloperHubView />
+            isMobile ? <MobileDeveloperPage /> : <DeveloperHubView />
           )}
         </main>
 

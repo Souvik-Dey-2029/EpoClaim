@@ -1,0 +1,45 @@
+/* ==========================================================================
+   EpoClaim — Mobile UI: Benchmark Suite Page
+   ========================================================================== */
+
+@media (max-width: 768px) {
+  .benchmark-suite-container,
+  .benchmark-header-card,
+  .benchmark-section-card {
+    padding: 0.9rem 0.8rem;
+    border-radius: 10px;
+  }
+
+  .benchmark-header-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .benchmark-run-btn {
+    width: 100%;
+    min-height: 44px;
+    justify-content: center;
+  }
+
+  .benchmark-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+
+  .benchmark-charts-grid,
+  .confusion-matrix-wrapper,
+  .benchmark-table-wrapper {
+    grid-template-columns: 1fr;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 380px) {
+  .benchmark-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}

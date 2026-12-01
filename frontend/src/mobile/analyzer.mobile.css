@@ -1,0 +1,205 @@
+/* ==========================================================================
+   EpoClaim — Mobile UI: Main Tool Page (Analyzer + Forensic Report + Header)
+   ========================================================================== */
+
+@media (max-width: 768px) {
+  .experience-workspace .content-container {
+    width: 100%;
+    max-width: 100%;
+    padding: 0.75rem 0.75rem 5.5rem 0.75rem;
+  }
+
+  /* Compact Mobile Workspace Header */
+  .epoclaim-app-header {
+    padding: 0 0.85rem;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(6, 27, 19, 0.92);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(52, 211, 153, 0.16);
+  }
+
+  .header-brand-wordmark {
+    font-size: 1.15rem;
+  }
+
+  .header-vertical-sep,
+  .header-overview-link,
+  .header-zone-center {
+    display: none;
+  }
+
+  .header-zone-right {
+    gap: 0.45rem;
+  }
+
+  .header-status-pill {
+    padding: 0.28rem 0.6rem;
+    font-size: 0.68rem;
+  }
+
+  /* Answer Analyzer */
+  .analyzer-editorial-workspace {
+    gap: 0.85rem;
+  }
+
+  .analyzer-intro-band,
+  .analyzer-composer-card,
+  .composer-footer-bar {
+    padding: 0.9rem;
+    border-radius: 10px;
+  }
+
+  .analyzer-intro-band {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .analyzer-page-title {
+    font-size: 1.35rem;
+    line-height: 1.2;
+  }
+
+  .analyzer-presets-row {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    gap: 0.45rem;
+    padding-bottom: 0.3rem;
+    width: 100%;
+  }
+
+  .preset-pill-btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    font-size: 0.75rem;
+    padding: 0.4rem 0.7rem;
+  }
+
+  .composer-actions-row,
+  .composer-footer-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.65rem;
+  }
+
+  .composer-primary-btn,
+  .composer-secondary-btn {
+    width: 100%;
+    min-height: 44px;
+    justify-content: center;
+  }
+
+  /* Forensic Report */
+  .forensic-mobile-nav-bar {
+    position: sticky;
+    top: 56px;
+    z-index: 30;
+    background: rgba(6, 27, 19, 0.94);
+    backdrop-filter: blur(12px);
+    margin: 0 -0.75rem 0.75rem -0.75rem;
+    padding: 0.45rem 0.75rem;
+    border-bottom: 1px solid rgba(52, 211, 153, 0.14);
+  }
+
+  .mobile-nav-scroll-track {
+    display: flex;
+    gap: 0.4rem;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .mobile-nav-scroll-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mobile-nav-pill {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    font-size: 0.72rem;
+    padding: 0.38rem 0.7rem;
+  }
+
+  .report-section {
+    padding: 0.9rem 0.85rem;
+  }
+
+  .report-folio-strip,
+  .verdict-banner-horizontal,
+  .revised-header-row,
+  .section-title-bar,
+  .panel-controls-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.65rem;
+  }
+
+  .verdict-metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    width: 100%;
+  }
+
+  .revised-actions,
+  .panel-nav-actions,
+  .claims-filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    gap: 0.45rem;
+  }
+
+  .revised-btn-action,
+  .cycle-btn,
+  .close-panel-btn,
+  .filter-btn {
+    flex: 1 1 auto;
+    min-height: 40px;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .claims-cards-grid,
+  .evidence-cards-grid,
+  .comparison-columns-grid {
+    grid-template-columns: 1fr;
+    gap: 0.7rem;
+  }
+
+  .spo-semantic-chain {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.45rem;
+    padding: 0.7rem;
+  }
+
+  .spo-node {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  /* Modals */
+  .modal-card,
+  .extension-modal-card,
+  .startup-modal-card {
+    width: calc(100vw - 1.25rem);
+    max-width: 100%;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 1.1rem;
+    border-radius: 14px;
+  }
+}
+
+@media (max-width: 380px) {
+  .verdict-metrics-grid {
+    grid-template-columns: 1fr;
+  }
+}

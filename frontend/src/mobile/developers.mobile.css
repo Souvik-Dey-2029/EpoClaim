@@ -1,0 +1,37 @@
+/* ==========================================================================
+   EpoClaim — Mobile UI: Developer Hub Page
+   ========================================================================== */
+
+@media (max-width: 768px) {
+  .developer-hub-container {
+    padding: 0.25rem 0;
+    gap: 0.85rem;
+  }
+
+  .dev-hero-card,
+  .dev-section-card,
+  .dev-endpoint-card {
+    padding: 0.9rem 0.8rem;
+    border-radius: 10px;
+  }
+
+  .dev-grid-2col,
+  .dev-sdk-grid {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .dev-tabs-row {
+    display: flex;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    gap: 0.4rem;
+    padding-bottom: 0.25rem;
+  }
+
+  .dev-code-block pre {
+    font-size: 0.76rem;
+    overflow-x: auto;
+    padding: 0.8rem;
+  }
+}
