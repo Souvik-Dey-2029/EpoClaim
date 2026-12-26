@@ -67,7 +67,7 @@ services:
 
       # Optional LLM Feature Flags (Disabled by default for fast, deterministic startup)
       - key: ENABLE_LLM_SEMANTIC_ASSESSMENT
-        value: "false"
+        value: "true"
       - key: ENABLE_LLM_CLAIM_DECOMPOSITION
         value: "false"
       - key: ENABLE_LLM_ANSWER_CORRECTION
@@ -80,13 +80,13 @@ services:
         sync: false
 
       - key: BIFROST_BASE_URL
-        sync: false
+        value: https://api.groq.com/openai/v1
 
       - key: BIFROST_API_KEY
         sync: false
 
       - key: BIFROST_MODEL
-        value: gpt-4o-mini
+        value: openai/gpt-oss-120b
 
       - key: EPOCLAIM_API_KEY
         sync: false

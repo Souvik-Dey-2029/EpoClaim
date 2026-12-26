@@ -9,6 +9,7 @@ from __future__ import annotations
 import time
 import re
 import logging
+from starlette.concurrency import run_in_threadpool
 from typing import Any, Dict, List, Optional
 from datetime import datetime
 
@@ -147,8 +148,9 @@ class EpoClaimPipeline:
                 target_event_time=request.target_event_time,
             )
 
-            # 3-Way NLI Verification
-            v_res, sup, contra = self.verifier.verify_claim(
+            # 3-Way NLI Verification (run in threadpool to avoid blocking the async event loop)
+            v_res, sup, contra = await run_in_threadpool(
+                self.verifier.verify_claim,
                 claim,
                 eligible_records,
                 enable_correlation_discounting=request.enable_correlation_discounted_scoring,

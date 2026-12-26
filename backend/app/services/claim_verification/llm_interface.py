@@ -150,6 +150,7 @@ class PairAssessmentResult(BaseModel):
     confidence: float = Field(..., ge=0.0, le=1.0)
     relevant_quote: Optional[str] = None
     rationale: str
+    claim_was_true_before: bool = False
     assessment_version: str = "v1"
 
 

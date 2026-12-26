@@ -90,12 +90,13 @@ class ClaimVerificationService:
         claim_id: str,
         propositions: List[StructuredProposition],
         evidence_records: List[EvidenceRecord],
-    ) -> Dict[Tuple[str, str], Tuple[float, float, float]]:
-        """Query semantic_provider with bounded batches and return (p_id, ev_id) -> (e, c, n) map."""
+    ) -> Tuple[Dict[Tuple[str, str], Tuple[float, float, float]], bool]:
+        """Query semantic_provider with a single bounded batch (<=6 evidence items) and return ((p_id, ev_id) -> (e, c, n), judge_unavailable)."""
         if not self.semantic_provider or not self.semantic_provider.is_available:
-            return {}
+            return {}, True
 
-        batch_size = max(1, settings.bifrost_max_batch_evidence)
+        max_ev = min(6, max(1, settings.bifrost_max_batch_evidence))
+        ev_chunk = evidence_records[:max_ev]
         prop_items = [
             BatchPropositionItem(
                 proposition_id=p.proposition_id,
@@ -112,38 +113,35 @@ class ClaimVerificationService:
 
         results_map: Dict[Tuple[str, str], Tuple[float, float, float]] = {}
 
-        # Chunk evidence items into bounded batches
-        for i in range(0, len(evidence_records), batch_size):
-            ev_chunk = evidence_records[i : i + batch_size]
-            ev_items = [
-                BatchEvidenceItem(
-                    evidence_id=e.evidence_id,
-                    source_title=e.source_title,
-                    source_url=e.source_url,
-                    source_snippet=e.citation_text,
-                    published_date=e.publication_date.isoformat() if e.publication_date else None,
-                )
-                for e in ev_chunk
-            ]
-
-            req = BatchAssessmentRequest(
-                claim_id=claim_id,
-                propositions=prop_items,
-                evidence_items=ev_items,
+        ev_items = [
+            BatchEvidenceItem(
+                evidence_id=e.evidence_id,
+                source_title=e.source_title,
+                source_url=e.source_url,
+                source_snippet=(e.verification_context or e.citation_text or "")[:700],
+                published_date=e.publication_date.isoformat() if e.publication_date else None,
             )
+            for e in ev_chunk
+        ]
 
-            try:
-                resp: BatchAssessmentResponse = await self.semantic_provider.batch_assess_evidence(req)
-                for ass in resp.assessments:
-                    scores = self._map_llm_relation_to_scores(ass.relation, ass.confidence)
-                    results_map[(ass.proposition_id, ass.evidence_id)] = scores
-            except Exception as exc:
-                logger.warning(
-                    f"LLM batch assessment failed for chunk {i // batch_size + 1}: {exc}; "
-                    "falling back to deterministic evaluation."
-                )
+        req = BatchAssessmentRequest(
+            claim_id=claim_id,
+            propositions=prop_items,
+            evidence_items=ev_items,
+        )
 
-        return results_map
+        try:
+            resp: BatchAssessmentResponse = await self.semantic_provider.batch_assess_evidence(req)
+            for ass in resp.assessments:
+                scores = self._map_llm_relation_to_scores(ass.relation, ass.confidence)
+                results_map[(ass.proposition_id, ass.evidence_id)] = scores
+            return results_map, False
+        except Exception as exc:
+            logger.warning(
+                f"LLM batch assessment failed for claim {claim_id}: {exc}; "
+                "returning judge_unavailable."
+            )
+            return {}, True
 
     def _get_model(self):
         if not settings.enable_hf_models:
@@ -202,6 +200,7 @@ class ClaimVerificationService:
         # If LLM semantic assessment is available, run batched evaluation for propositions or claim
         llm_scores_map: Dict[Tuple[str, str], Tuple[float, float, float]] = {}
         props_to_eval: List[StructuredProposition] = []
+        judge_unavailable = True
         if self.semantic_provider and self.semantic_provider.is_available:
             props_to_eval = (
                 claim.propositions
@@ -218,7 +217,7 @@ class ClaimVerificationService:
                     )
                 ]
             )
-            llm_scores_map = self._run_async_safely(
+            llm_scores_map, judge_unavailable = self._run_async_safely(
                 self._evaluate_llm_batch(claim.claim_id, props_to_eval, clean_records)
             )
 
@@ -275,7 +274,14 @@ class ClaimVerificationService:
             agg_support, agg_contra = aggregate_evidence_scores(evidence_triples)
 
         # 3. Formulate verdict
-        if supporting and not contradicting:
+        if judge_unavailable and not (supporting and not contradicting and agg_support >= 0.85):
+            verdict = VerificationVerdict.INSUFFICIENT_EVIDENCE
+            confidence = 0.4
+            explanation = "judge_unavailable: LLM judge is unavailable; cannot verify decisively."
+            evidence_ids = [r.evidence_id for r in clean_records[:3]]
+            supporting = []
+            contradicting = []
+        elif supporting and not contradicting:
             verdict = VerificationVerdict.SUPPORTED
             confidence = agg_support
             explanation = f"Claim is verified and supported by {len(supporting)} authoritative source(s)."
