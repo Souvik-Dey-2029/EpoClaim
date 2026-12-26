@@ -13137,3 +13137,41 @@ html, body {
     -webkit-overflow-scrolling: touch;
   }
 }
+
+/* ==========================================================================
+   PHASE 5: MICRO-INTERACTIONS & ACCESSIBLE FOCUS
+   ========================================================================== */
+.btn-primary,
+.btn-secondary,
+.mobile-btn-primary,
+.mobile-btn-secondary {
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), opacity 150ms ease, border-color 150ms ease;
+}
+
+.btn-primary:hover:not(:disabled),
+.btn-secondary:hover:not(:disabled),
+.mobile-btn-primary:hover:not(:disabled),
+.mobile-btn-secondary:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.btn-primary:active:not(:disabled),
+.btn-secondary:active:not(:disabled),
+.mobile-btn-primary:active:not(:disabled),
+.mobile-btn-secondary:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+:focus-visible {
+  outline: 2px solid #34D399;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
