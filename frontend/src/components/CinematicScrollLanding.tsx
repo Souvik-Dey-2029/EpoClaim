@@ -583,7 +583,7 @@ export function CinematicScrollLanding({
                       <span className="prop-verdict valid">VERIFIED • INVARIANT</span>
                     </div>
                     <p className="prop-claim-text">"OpenAI is an AI research organization headquartered in San Francisco."</p>
-                    <div className="prop-grounding-cite"><span>Validated by Corporate Filing • Interval: [2015 → ∞] • 100% Support</span></div>
+                    <div className="prop-grounding-cite"><span>Validated by Corporate Filing • Interval: [2015 → ∞] • Source Support</span></div>
                   </div>
 
                   <div className="proposition-card card-stale-focus">
@@ -629,7 +629,7 @@ export function CinematicScrollLanding({
                     </div>
                     <blockquote className="leaf-excerpt">"Official announcement: Sam Altman returns as CEO. Mira Murati returns to role as Chief Technology Officer."</blockquote>
                     <div className="leaf-footer">
-                      <div className="leaf-metric"><span className="metric-label">PRIMARY AUTHORITY:</span><span className="metric-value text-emerald">100% Corroboration</span></div>
+                      <div className="leaf-metric"><span className="metric-label">PRIMARY AUTHORITY:</span><span className="metric-value text-emerald">Source Corroboration</span></div>
                     </div>
                   </div>
                 </div>
@@ -683,7 +683,7 @@ export function CinematicScrollLanding({
               <div className="trans-plate plate-post-audit">
                 <div className="plate-tag-bar">
                   <span className="audit-phase-badge verified">GROUNDED VERIFICATION • POST-AUDIT</span>
-                  <span className="audit-delta-flag text-emerald">100% SOURCED RECONCILIATION</span>
+                  <span className="audit-delta-flag text-emerald">Source-Grounded RECONCILIATION</span>
                 </div>
                 <div className="plate-reading-room">
                   <p className="statement-prose authoritative">
@@ -728,7 +728,7 @@ export function CinematicScrollLanding({
               <div className="ecosystem-surfaces-matrix">
                 {[
                   { tag: "GUI WORKBENCH", title: "Answer Analyzer", desc: "Full investigative workbench with proposition graph, timeline playback, and citation reports." },
-                  { tag: "BROWSER EXTENSION", title: "Chrome Extension", desc: "Real-time verification pill directly inside ChatGPT, Claude, and Gemini sessions." },
+                  { tag: "BROWSER EXTENSION", title: "Chrome Extension", desc: "Real-time verification pill directly inside ChatGPT and Gemini sessions." },
                   { tag: "DETERMINISTIC REST API", title: "POST /api/v1/analyze", desc: "Sub-500ms pipeline execution with structured proposition verification and citation JSON." },
                   { tag: "TYPESCRIPT SDK", title: "SDKs in the repository (not yet published)", desc: "Typed client for Next.js, Node.js, and web application frontends with streaming verification." },
                   { tag: "PYTHON SDK", title: "SDKs in the repository (not yet published)", desc: "Native LangChain, LlamaIndex, and AutoGen tools for enterprise agent pipelines." },
