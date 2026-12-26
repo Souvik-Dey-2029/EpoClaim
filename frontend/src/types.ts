@@ -162,6 +162,7 @@ export interface AnalyzeRequest {
 
 export interface TavilyStatus {
   configured: boolean;
+  available?: boolean;
   search_depth: string;
   budget_cap: number;
   consumed_credits: number;
