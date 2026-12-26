@@ -468,7 +468,7 @@ class BackgroundService {
 
       console.info(`[EpoClaim ServiceWorker] Submitting answer to backend (${resolvedBaseUrl}/api/v1/analyze)...`);
       const report = await this.apiClient.analyzeResponse({
-        response_text: answer.text,
+        response_text: answer.text.slice(0, 4000),
         prompt: answer.prompt,
         enable_live_search: settings.enableLiveSearch,
       });
