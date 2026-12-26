@@ -15,6 +15,7 @@ import { MobileDeveloperPage } from "./components/mobile/MobileDeveloperPage";
 import { EngineStartupModal } from "./components/EngineStartupModal";
 import { ChromeExtensionModal } from "./components/ChromeExtensionModal";
 import { CHROME_EXTENSION_STORE_URL } from "./config";
+import { usePageTransition, type CircleOrigin } from "./motion/hooks";
 
 const PRESET_SCENARIOS = [
   {
@@ -73,6 +74,17 @@ export function App() {
   const [report, setReport] = useState<FinalReport | null>(null);
   const [selectedClaim, setSelectedClaim] = useState<ClaimAnalysisDetail | null>(null);
 
+  const handleResponseTextChange = (nextText: string) => {
+    setResponseText(nextText);
+    const isPresetResponse = PRESET_SCENARIOS.some((p) => p.response === nextText);
+    if (!isPresetResponse) {
+      if (PRESET_SCENARIOS.some((p) => p.context === contextDocs)) {
+        setContextDocs("");
+      }
+      setEnableLiveSearch(true);
+    }
+  };
+
   // Benchmark state
   const [benchmarking, setBenchmarking] = useState(false);
   const [benchmarkResult, setBenchmarkResult] = useState<BenchmarkReport | null>(null);
@@ -103,20 +115,41 @@ export function App() {
 
   // Ref to track latest health status synchronously for immediate routing decisions
   const healthRef = useRef<string | null>(null);
+  const pageWrapperRef = useRef<HTMLElement | null>(null);
+  const pendingCircleRef = useRef<CircleOrigin | null>(null);
+  const { acquireLock, releaseLock, runOutgoing, runIncoming } = usePageTransition();
+
+  // Run incoming page transition whenever currentRoute changes
+  useEffect(() => {
+    const el = pageWrapperRef.current;
+    const origin = pendingCircleRef.current;
+    pendingCircleRef.current = null;
+    runIncoming(el, origin);
+    if (el) {
+      el.focus({ preventScroll: true });
+    }
+    const timer = window.setTimeout(() => releaseLock(), 680);
+    return () => window.clearTimeout(timer);
+  }, [currentRoute]);
 
   // Sync route changes with window.history, triggering wakeup modal if navigating to analyzer while backend is cold
-  const navigateTo = (route: AppRoute) => {
+  const navigateTo = async (route: AppRoute, circleOrigin?: CircleOrigin) => {
+    if (route === currentRoute) return;
     if (route === "analyzer" && healthRef.current !== "healthy") {
       setIsWakingUp(true);
       return;
     }
+    if (!acquireLock()) return;
 
+    await runOutgoing(pageWrapperRef.current);
+
+    pendingCircleRef.current = circleOrigin ?? null;
     const targetPath = route === "landing" ? "/" : `/${route}`;
     if (window.location.pathname !== targetPath) {
       window.history.pushState(null, "", targetPath);
     }
     setCurrentRoute(route);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: "auto" });
   };
 
   const handleWakeupReady = () => {
@@ -295,10 +328,10 @@ export function App() {
         )}
 
         {/* Route View Router */}
-        <main className="content-container">
+        <main className="content-container" ref={pageWrapperRef} tabIndex={-1}>
           {currentRoute === "landing" && (
             <LandingHero
-              onLaunchAnalyzer={() => navigateTo("analyzer")}
+              onLaunchAnalyzer={(origin?: CircleOrigin) => navigateTo("analyzer", origin)}
               onNavigateBenchmark={() => navigateTo("benchmark")}
               onNavigateDevelopers={() => navigateTo("developers")}
               onOpenExtensionInstall={() => {
@@ -318,7 +351,7 @@ export function App() {
                 prompt={prompt}
                 setPrompt={setPrompt}
                 responseText={responseText}
-                setResponseText={setResponseText}
+                setResponseText={handleResponseTextChange}
                 contextDocs={contextDocs}
                 setContextDocs={setContextDocs}
                 enableLiveSearch={enableLiveSearch}
@@ -337,7 +370,7 @@ export function App() {
                 prompt={prompt}
                 setPrompt={setPrompt}
                 responseText={responseText}
-                setResponseText={setResponseText}
+                setResponseText={handleResponseTextChange}
                 contextDocs={contextDocs}
                 setContextDocs={setContextDocs}
                 enableLiveSearch={enableLiveSearch}

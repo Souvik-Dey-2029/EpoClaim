@@ -26,7 +26,7 @@ export function MobileLandingPage({
           <button
             type="button"
             className="mobile-btn-primary"
-            onClick={onLaunchAnalyzer}
+            onClick={(e) => onLaunchAnalyzer({ x: e.clientX, y: e.clientY })}
           >
             Check an AI Answer →
           </button>
@@ -110,23 +110,11 @@ export function MobileLandingPage({
 
       {/* 4. Benchmark Proof */}
       <section className="mobile-section">
-        <div className="mobile-eyebrow">EMPIRICAL BENCHMARK</div>
+        <div className="mobile-eyebrow">BENCHMARK SUITE</div>
         <h2 className="mobile-section-title">18-Scenario Stress Suite</h2>
-
-        <div className="mobile-metrics-row">
-          <div className="mobile-metric-box">
-            <div className="mobile-metric-val">100%</div>
-            <div className="mobile-metric-lbl">Parent Verdict Accuracy</div>
-          </div>
-          <div className="mobile-metric-box">
-            <div className="mobile-metric-val">100%</div>
-            <div className="mobile-metric-lbl">Stale Detection Rate</div>
-          </div>
-          <div className="mobile-metric-box">
-            <div className="mobile-metric-val">0.0%</div>
-            <div className="mobile-metric-lbl">False Stale Rate</div>
-          </div>
-        </div>
+        <p className="mobile-section-copy">
+          Evaluated on offline controlled fixtures, not live accuracy.
+        </p>
 
         <button
           type="button"
@@ -141,7 +129,7 @@ export function MobileLandingPage({
       <footer className="mobile-footer">
         <div className="mobile-eyebrow">EPOCLAIM PLATFORM</div>
         <div className="mobile-footer-links">
-          <button type="button" className="mobile-footer-link" onClick={onLaunchAnalyzer}>
+          <button type="button" className="mobile-footer-link" onClick={(e) => onLaunchAnalyzer({ x: e.clientX, y: e.clientY })}>
             Answer Analyzer
           </button>
           <button type="button" className="mobile-footer-link" onClick={onNavigateBenchmark}>

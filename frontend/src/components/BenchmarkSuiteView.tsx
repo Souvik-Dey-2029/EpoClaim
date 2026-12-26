@@ -243,7 +243,7 @@ export function BenchmarkSuiteView({
             <h1 className="bench-main-title">Temporal Freshness & Staleness Benchmark</h1>
             <p className="bench-lead-desc">
               Empirical evaluation harness for EpoClaim's chronological validity reasoning and
-              temporal supersedence ($T_2 &gt; T_1$). Rigorously audits whether AI assertions
+              temporal supersedence (newer verified state replacing an older claim). Rigorously audits whether AI assertions
               differentiate historical invariants from superseded facts without live Tavily credit consumption.
             </p>
           </div>
@@ -390,7 +390,7 @@ export function BenchmarkSuiteView({
                 <span className="bench-num-unit">Passages Indexed</span>
               </div>
               <p className="bench-cell-d">
-                BM25 + Dense vector ranking fused through Reciprocal Rank Fusion ($k=60$).
+                BM25 + Dense vector ranking fused through Reciprocal Rank Fusion (RRF).
               </p>
             </div>
           </div>
@@ -1158,7 +1158,7 @@ export function BenchmarkSuiteView({
                   </div>
 
                   <div className="bench-method-item">
-                    <h5 className="bench-method-item-title font-mono">3. TEMPORAL SUPERSEDENCE ($T_2 &gt; T_1$)</h5>
+                    <h5 className="bench-method-item-title font-mono">3. TEMPORAL SUPERSEDENCE (NEW STATE OVERRIDES OLD)</h5>
                     <p className="bench-method-item-text">
                       Assertions describing historical facts that were once true are verified against subsequent updates.
                       The engine verifies whether a newer timestamped record cleanly invalidates earlier assertions.
