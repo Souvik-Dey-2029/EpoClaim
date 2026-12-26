@@ -96,7 +96,7 @@ class ClaimVerificationService:
         if not self.semantic_provider or not self.semantic_provider.is_available:
             return {}, True, set()
 
-        max_ev = min(6, max(1, settings.bifrost_max_batch_evidence))
+        max_ev = min(4, max(1, settings.bifrost_max_batch_evidence))
         ev_chunk = evidence_records[:max_ev]
         prop_items = [
             BatchPropositionItem(
@@ -119,7 +119,7 @@ class ClaimVerificationService:
                 evidence_id=e.evidence_id,
                 source_title=e.source_title,
                 source_url=e.source_url,
-                source_snippet=(e.verification_context or e.citation_text or "")[:700],
+                source_snippet=(e.verification_context or e.citation_text or "")[:600],
                 published_date=e.publication_date.isoformat() if e.publication_date else None,
             )
             for e in ev_chunk

@@ -45,22 +45,22 @@ def _check_ip_rate_limit(http_request: Request) -> None:
     min_q = _IP_MINUTE_HITS[ip]
     while min_q and now - min_q[0] > 60:
         min_q.popleft()
-    if len(min_q) >= 5:
+    if len(min_q) >= 20:
         retry_after = max(1, int(60 - (now - min_q[0])))
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            detail="Rate limit exceeded (5 requests per minute). Please wait and try again.",
+            detail="Rate limit exceeded (20 requests per minute). Please wait and try again.",
             headers={"Retry-After": str(retry_after)},
         )
 
     day_q = _IP_DAY_HITS[ip]
     while day_q and now - day_q[0] > 86400:
         day_q.popleft()
-    if len(day_q) >= 30:
+    if len(day_q) >= 300:
         retry_after = max(1, int(86400 - (now - day_q[0])))
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            detail="Daily free verification limit reached (30 requests per day). Demo samples still work.",
+            detail="Daily free verification limit reached (300 requests per day). Demo samples still work.",
             headers={"Retry-After": str(retry_after)},
         )
 
@@ -131,7 +131,7 @@ async def tavily_status(
     raw = tavily_client.get_operational_status()
     return {
         "configured": bool(raw.get("configured")),
-        "available": bool(raw.get("available")),
+        "available": bool(raw.get("configured")) and (raw.get("available_credits") or 0) > 0,
     }
 
 

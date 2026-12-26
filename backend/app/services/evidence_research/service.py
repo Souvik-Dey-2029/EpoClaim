@@ -98,9 +98,6 @@ class EvidenceResearchService:
 
     def generate_proposition_queries(self, claim: AtomicClaim) -> List[str]:
         """Generate focused, targeted search queries for each proposition in a claim."""
-        if claim.temporal_sensitivity == TemporalSensitivity.TIME_INVARIANT:
-            return []
-
         queries: List[str] = []
         if claim.propositions and len(claim.propositions) > 1:
             for prop in claim.propositions:
@@ -115,23 +112,9 @@ class EvidenceResearchService:
             if queries:
                 return queries
 
-        # Fallback to claim level
-        entity = claim.entity.strip() if claim.entity else ""
-        attribute = claim.attribute.strip() if claim.attribute else ""
-        val = claim.claimed_value.strip() if claim.claimed_value else ""
-
+        # Fallback to claim level: search for the statement itself
         clean_norm = re.sub(r"^(however|furthermore|meanwhile|in addition|additionally|also|therefore),\s*", "", claim.normalized_text, flags=re.IGNORECASE).strip()
-
-        if entity and attribute:
-            query = f"{entity} {attribute}"
-            if val and len(val.split()) <= 4:
-                query = f"{query} {val}"
-            if not any(w in query.lower() for w in ["latest", "current", "update", "now", "recent"]):
-                query = f"{query} latest update"
-        else:
-            query = clean_norm
-
-        clean_q = re.sub(r"[\'\"\(\)\[\]\{\}\;\:\?]", " ", query)
+        clean_q = re.sub(r"[\'\"\(\)\[\]\{\}\;\:\?|*#]", " ", clean_norm)
         compact_q = " ".join(clean_q.split())
         return [compact_q[:350]] if compact_q else []
 

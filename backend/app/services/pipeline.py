@@ -56,18 +56,24 @@ def _norm_tokens(text: str) -> set[str]:
     return out
 
 
+_NOT_NAMES = {
+    "the", "as", "in", "on", "at", "all", "a", "an", "it", "this", "these", "however", "also", "its", "their",
+    "january", "february", "march", "april", "may", "june", "july", "august",
+    "september", "october", "november", "december",
+}
+
+
 def _passes_subject_gate(claim, rec) -> bool:
-    subj = (claim.entity or "").strip()
-    if not subj and getattr(claim, "propositions", None):
-        subj = (claim.propositions[0].subject or "").strip()
-    # Version numbers are not part of the subject: "iPhone 17" evidence is about "iPhone 15".
-    subj_tokens = {t for t in _norm_tokens(subj) if not t.isdigit()}
-    if not subj_tokens:
+    """Reject evidence that shares almost none of the claim's proper names."""
+    words = re.findall(r"[A-Za-z][A-Za-z0-9.\-]*", claim.original_text or "")
+    names = " ".join(w for w in words if any(c.isupper() for c in w) and w.lower() not in _NOT_NAMES)
+    tokens = {t for t in _norm_tokens(names) if not t.isdigit()} or {
+        t for t in _norm_tokens(claim.original_text) if not t.isdigit()
+    }
+    if not tokens:
         return True
     doc_text = f"{getattr(rec, 'source_title', '') or ''} {getattr(rec, 'verification_context', '') or ''} {getattr(rec, 'citation_text', '') or ''}"
-    doc_tokens = _norm_tokens(doc_text)
-    coverage = len(subj_tokens & doc_tokens) / len(subj_tokens)
-    return coverage >= 0.6
+    return len(tokens & _norm_tokens(doc_text)) / len(tokens) >= 0.5
 
 
 class EpoClaimPipeline:

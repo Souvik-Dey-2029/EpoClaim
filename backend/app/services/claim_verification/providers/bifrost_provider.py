@@ -258,6 +258,11 @@ class BifrostSemanticProvider(BaseSemanticReasoningProvider):
                         last_error = RuntimeError(f"Bifrost HTTP {resp.status_code}: {resp.text[:200]}")
                         if attempts <= self._max_retries:
                             backoff = self._calculate_backoff_delay(attempts)
+                            if resp.status_code == 429:
+                                try:
+                                    backoff = min(20.0, float(resp.headers.get("retry-after", 5)) + 0.5)
+                                except ValueError:
+                                    backoff = 5.0
                             await asyncio.sleep(backoff)
                         continue
 
@@ -398,6 +403,11 @@ class BifrostSemanticProvider(BaseSemanticReasoningProvider):
                         last_error = RuntimeError(f"Bifrost HTTP {resp.status_code}: {resp.text[:200]}")
                         if attempts <= self._max_retries:
                             backoff = self._calculate_backoff_delay(attempts)
+                            if resp.status_code == 429:
+                                try:
+                                    backoff = min(20.0, float(resp.headers.get("retry-after", 5)) + 0.5)
+                                except ValueError:
+                                    backoff = 5.0
                             await asyncio.sleep(backoff)
                         continue
 
@@ -514,6 +524,11 @@ class BifrostSemanticProvider(BaseSemanticReasoningProvider):
                         last_error = RuntimeError(f"Bifrost HTTP {resp.status_code}: {resp.text[:200]}")
                         if attempts <= self._max_retries:
                             backoff = self._calculate_backoff_delay(attempts)
+                            if resp.status_code == 429:
+                                try:
+                                    backoff = min(20.0, float(resp.headers.get("retry-after", 5)) + 0.5)
+                                except ValueError:
+                                    backoff = 5.0
                             await asyncio.sleep(backoff)
                         continue
 

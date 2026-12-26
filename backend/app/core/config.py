@@ -85,7 +85,7 @@ class Settings(BaseSettings):
     tavily_hard_limit: float = Field(default=1.00, validation_alias=AliasChoices("TAVILY_HARD_LIMIT", "EPOCLAIM_TAVILY_HARD_LIMIT"))
     tavily_max_auto_analyses_per_hour: int = Field(default=10, validation_alias=AliasChoices("TAVILY_MAX_AUTO_ANALYSES_PER_HOUR", "EPOCLAIM_TAVILY_MAX_AUTO_ANALYSES_PER_HOUR"))
     tavily_auto_analysis_cooldown_seconds: int = Field(default=30, validation_alias=AliasChoices("TAVILY_AUTO_ANALYSIS_COOLDOWN_SECONDS", "EPOCLAIM_TAVILY_AUTO_ANALYSIS_COOLDOWN_SECONDS"))
-    tavily_max_searches_per_analysis: int = Field(default=3, validation_alias=AliasChoices("TAVILY_MAX_SEARCHES_PER_ANALYSIS", "EPOCLAIM_TAVILY_MAX_SEARCHES_PER_ANALYSIS"))
+    tavily_max_searches_per_analysis: int = Field(default=12, validation_alias=AliasChoices("TAVILY_MAX_SEARCHES_PER_ANALYSIS", "EPOCLAIM_TAVILY_MAX_SEARCHES_PER_ANALYSIS"))
     tavily_max_auto_text_chars: int = Field(default=15000, validation_alias=AliasChoices("TAVILY_MAX_AUTO_TEXT_CHARS", "EPOCLAIM_TAVILY_MAX_AUTO_TEXT_CHARS"))
     tavily_budget_timezone: str = Field(default="UTC", validation_alias=AliasChoices("TAVILY_BUDGET_TIMEZONE", "EPOCLAIM_TAVILY_BUDGET_TIMEZONE"))
     
@@ -99,9 +99,9 @@ class Settings(BaseSettings):
     bifrost_base_url: str = Field(default="", validation_alias=AliasChoices("BIFROST_BASE_URL", "EPOCLAIM_BIFROST_BASE_URL"))
     bifrost_model: str = Field(default="gpt-4o-mini", validation_alias=AliasChoices("BIFROST_MODEL", "EPOCLAIM_BIFROST_MODEL"))
     bifrost_api_key: str = Field(default="", validation_alias=AliasChoices("BIFROST_API_KEY", "EPOCLAIM_BIFROST_API_KEY"))
-    bifrost_timeout_seconds: float = Field(default=10.0, validation_alias=AliasChoices("BIFROST_TIMEOUT_SECONDS", "EPOCLAIM_BIFROST_TIMEOUT_SECONDS"))
+    bifrost_timeout_seconds: float = Field(default=30.0, validation_alias=AliasChoices("BIFROST_TIMEOUT_SECONDS", "EPOCLAIM_BIFROST_TIMEOUT_SECONDS"))
     bifrost_max_batch_evidence: int = 10
-    bifrost_max_retries: int = Field(default=1, validation_alias=AliasChoices("BIFROST_MAX_RETRIES", "EPOCLAIM_BIFROST_MAX_RETRIES"))
+    bifrost_max_retries: int = Field(default=3, validation_alias=AliasChoices("BIFROST_MAX_RETRIES", "EPOCLAIM_BIFROST_MAX_RETRIES"))
 
     # Freshness Parameters
     default_half_life_hours: float = Field(default=168.0, validation_alias=AliasChoices("DEFAULT_HALF_LIFE_HOURS", "EPOCLAIM_DEFAULT_HALF_LIFE_HOURS"))

@@ -99,6 +99,7 @@ class ClaimExtractionService:
         if not sanitized:
             return []
 
+        text = self._markdown_to_sentences(text)
         raw_sentences = self._split_sentences_with_spans(text)
         claims: List[AtomicClaim] = []
 
@@ -165,6 +166,34 @@ class ClaimExtractionService:
             )
 
         return claims
+
+    @staticmethod
+    def _markdown_to_sentences(text: str) -> str:
+        """Turn tables, headings, bullets and bold text into checkable sentences."""
+        if not re.search(r"^\s*\||\*\*|^\s*#|^\s*[-*] ", text, re.MULTILINE):
+            return text
+        out: List[str] = []
+        header: List[str] = []
+        for raw in text.splitlines():
+            line = re.sub(r"\*\*|__|`", "", raw).strip()
+            if line.startswith("|"):
+                cells = [c.strip() for c in line.strip("|").split("|")]
+                if all(re.fullmatch(r":?-{2,}:?", c) for c in cells if c):
+                    continue
+                if not header:
+                    header = cells
+                    continue
+                for name, value in zip(header[1:], cells[1:]):
+                    if value:
+                        out.append(f"{cells[0]} {name.lower()} is {value}.")
+                continue
+            header = []
+            if line.startswith("#") or line.endswith(":"):
+                continue
+            line = re.sub(r"^([-*+]|\d+\.)\s+", "", line)
+            if line:
+                out.append(line)
+        return "\n".join(out)
 
     def _split_sentences_with_spans(self, text: str) -> List[Tuple[str, int, int]]:
         """Split text into sentences while recording start and end offsets, protecting common abbreviations."""
