@@ -192,6 +192,9 @@ class ContentScriptCoordinator {
         if (this.notification) {
           this.notification.show(message.state, message.report, message.errorMessage);
         }
+        if (message.state === "complete" && message.report?.claim_results) {
+          this.highlightOutdatedClaimsInDom(message.report.claim_results);
+        }
         sendResponse({ success: true });
         break;
       }
@@ -212,6 +215,44 @@ class ContentScriptCoordinator {
     };
 
     this.safeSendMessage(detectedMsg);
+  }
+
+  private highlightOutdatedClaimsInDom(claimResults: Array<{ claim?: { original_text?: string; normalized_text?: string }; verification?: { verdict?: string } }>): void {
+    const badClaims = claimResults
+      .filter((c) => {
+        const v = (c.verification?.verdict || "").toUpperCase();
+        return v === "OUTDATED" || v === "CONTRADICTED" || v === "REFUTED";
+      })
+      .map((c) => (c.claim?.original_text || c.claim?.normalized_text || "").trim())
+      .filter((t) => t.length >= 12);
+
+    if (badClaims.length === 0) return;
+
+    const containers = document.querySelectorAll(
+      '[data-message-author-role="assistant"], .markdown, article'
+    );
+    const target = containers.length > 0 ? containers[containers.length - 1] : document.body;
+    if (!target) return;
+
+    for (const claimText of badClaims) {
+      const needle = claimText.slice(0, 40).toLowerCase();
+      const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT);
+      let node: Node | null;
+      while ((node = walker.nextNode())) {
+        const val = node.nodeValue || "";
+        const idx = val.toLowerCase().indexOf(needle);
+        if (idx !== -1 && node.parentElement && !node.parentElement.dataset.epoclaimMarked) {
+          const span = document.createElement("span");
+          span.dataset.epoclaimMarked = "true";
+          span.title = "EpoClaim: Outdated or contradicted claim";
+          span.style.cssText =
+            "text-decoration: line-through; background: rgba(239, 68, 68, 0.22); color: #fca5a5; padding: 1px 4px; border-radius: 3px;";
+          span.textContent = val;
+          node.parentElement.replaceChild(span, node);
+          break;
+        }
+      }
+    }
   }
 }
 

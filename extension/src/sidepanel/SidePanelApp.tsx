@@ -617,9 +617,13 @@ export function SidePanelApp() {
                       sentence.toLowerCase().includes("outdated") ||
                       sentence.toLowerCase().includes("no longer");
 
+                    const isUnverified =
+                      sentence.toLowerCase().includes("insufficient corroborating evidence") ||
+                      sentence.toLowerCase().includes("remains unverified");
+
                     let cls = "diff-verified";
                     if (isContradiction) cls = "diff-contradicted";
-                    else if (isOutdated) cls = "diff-amber";
+                    else if (isOutdated || isUnverified) cls = "diff-amber";
 
                     const ratherThanMatch = sentence.match(
                       /^(Rather than\s+'[^']+'),\s*(reliable evidence confirms that\s+.+)$/i

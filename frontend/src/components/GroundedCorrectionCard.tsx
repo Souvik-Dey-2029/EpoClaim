@@ -87,7 +87,29 @@ export function GroundedCorrectionCard({
           <div className="comparison-pane corrected-pane">
             <div className="pane-lead-label corrected-label">Revised &amp; verified answer</div>
             <div className="pane-text-body corrected-body">
-              {correction.corrected_text}
+              {correction.corrected_text
+                .split(/(?<=[.?!])\s+(?=[A-Z0-9])/)
+                .map((s) => s.trim())
+                .filter(Boolean)
+                .map((sentence, idx) => {
+                  const match = sentence.match(
+                    /^(Rather than\s+'[^']+'),\s*(reliable evidence confirms that\s+.+)$/i
+                  );
+                  if (match) {
+                    return (
+                      <div key={idx} style={{ marginBottom: "8px" }}>
+                        <span style={{ textDecoration: "line-through", color: "#fca5a5", background: "rgba(239, 68, 68, 0.16)", padding: "1px 4px", borderRadius: "3px" }}>
+                          {match[1]}
+                        </span>
+                        <br />
+                        <span style={{ color: "#a7f3d0", background: "rgba(52, 211, 153, 0.14)", padding: "2px 6px", borderRadius: "3px", display: "inline-block", marginTop: "4px" }}>
+                          {match[2]}
+                        </span>
+                      </div>
+                    );
+                  }
+                  return <div key={idx} style={{ marginBottom: "6px" }}>{sentence}</div>;
+                })}
             </div>
           </div>
         </div>
