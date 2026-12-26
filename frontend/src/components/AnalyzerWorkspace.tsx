@@ -158,6 +158,7 @@ export function AnalyzerWorkspace({
                   setPrompt(preset.prompt);
                   setResponseText(preset.response);
                   setContextDocs(preset.context);
+                  setEnableLiveSearch(false);
                 }}
                 title={`Load scenario: ${preset.label}`}
               >
@@ -218,7 +219,14 @@ export function AnalyzerWorkspace({
           className="investigation-textarea"
           placeholder="Paste an AI-generated response to decompose into atomic factual claims and verify against timestamped evidence..."
           value={responseText}
-          onChange={(e) => setResponseText(e.target.value)}
+          onChange={(e) => {
+            setResponseText(e.target.value);
+            if (contextDocs.trim() || prompt.trim()) {
+              setPrompt("");
+              setContextDocs("");
+              setEnableLiveSearch(true);
+            }
+          }}
         />
 
         {/* Grounding and Retrieval Controls (Expandable Drawer) */}
@@ -309,30 +317,44 @@ export function AnalyzerWorkspace({
             )}
           </div>
 
-          <button
-            type="button"
-            className="verify-primary-cta workspace-verify-action-btn"
-            onClick={onAnalyze}
-            disabled={loading || !responseText.trim() || (!engineOnline && !engineChecking)}
-            title={
-              !engineOnline && !engineChecking
-                ? "Verification engine offline"
-                : "Analyze claims and audit temporal freshness"
-            }
-          >
-            {loading ? (
-              <span className="cta-loading-state">
-                <span className="cta-spinner" aria-hidden="true" />
-                <span>Verifying...</span>
-              </span>
-            ) : (
-              <span className="cta-ready-state">
-                <span>Verify Answer</span>
-                <span className="cta-arrow" aria-hidden="true">→</span>
-              </span>
-            )}
-          </button>
+          <div style={{ display: "flex", alignItems: "center", gap: "1rem", flexWrap: "wrap" }}>
+            <label style={{ display: "inline-flex", alignItems: "center", gap: "0.45rem", fontSize: "0.875rem", cursor: "pointer" }}>
+              <input
+                type="checkbox"
+                checked={enableLiveSearch}
+                onChange={(e) => setEnableLiveSearch(e.target.checked)}
+              />
+              <span>Search the live web</span>
+            </label>
+
+            <button
+              type="button"
+              className="verify-primary-cta workspace-verify-action-btn"
+              onClick={onAnalyze}
+              disabled={loading || !responseText.trim() || (!engineOnline && !engineChecking)}
+              title={
+                !engineOnline && !engineChecking
+                  ? "Verification engine offline"
+                  : "Analyze claims and audit temporal freshness"
+              }
+            >
+              {loading ? (
+                <span className="cta-loading-state">
+                  <span className="cta-spinner" aria-hidden="true" />
+                  <span>Verifying...</span>
+                </span>
+              ) : (
+                <span className="cta-ready-state">
+                  <span>Verify Answer</span>
+                  <span className="cta-arrow" aria-hidden="true">→</span>
+                </span>
+              )}
+            </button>
+          </div>
         </div>
+        <p style={{ fontSize: "0.75rem", opacity: 0.72, marginTop: "0.5rem", marginBottom: 0 }}>
+          AI-assisted check. It can be wrong; open the sources. Your text is sent to our search and AI providers; don&apos;t paste private data.
+        </p>
 
         {/* Error Feedback */}
         {error && (
