@@ -1,7 +1,9 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, lazy, Suspense } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { TemporalHourglass3D } from "./TemporalHourglass3D";
+const TemporalHourglass3D = lazy(() =>
+  import("./TemporalHourglass3D").then((m) => ({ default: m.TemporalHourglass3D }))
+);
 import { OrbitalTrajectory } from "./OrbitalTrajectory";
 import { ChromeIcon } from "./ChromeExtensionModal";
 import { EpoClaimLogo } from "./EpoClaimLogo";
@@ -321,7 +323,9 @@ export function CinematicScrollLanding({
         {/* Central hourglass */}
         <div className="film-hourglass-anchor" style={{ transform: hourglassTransform }}>
           <div className="film-hourglass-halo" />
-          <TemporalHourglass3D />
+          <Suspense fallback={null}>
+            <TemporalHourglass3D />
+          </Suspense>
         </div>
 
         {/* ==================================================================
