@@ -174,14 +174,14 @@ export function WorkspaceHeader({
           {tavilyStatus?.configured ? (
             <div
               className="tavily-credit-indicator"
-              title={`Tavily Search Credit Budget: ${tavilyStatus.available_credits.toLocaleString()} of ${tavilyStatus.budget_cap.toLocaleString()} credits available`}
+              title={tavilyStatus.available ? "Live web retrieval active via Tavily Search" : "Tavily Search unavailable"}
             >
               <span className="credit-icon" aria-hidden="true">⚡</span>
               <span className="credit-count font-mono">
-                {tavilyStatus.available_credits.toLocaleString()}
+                {tavilyStatus.available ? "Live" : "Off"}
               </span>
               <span className="credit-total font-mono">
-                / {tavilyStatus.budget_cap.toLocaleString()}
+                web
               </span>
               <span className="credit-unit">credits</span>
             </div>
@@ -292,7 +292,7 @@ export function WorkspaceHeader({
               </div>
               <p className="drawer-status-meta mono-label">
                 {tavilyStatus?.configured
-                  ? `Tavily Search: ${tavilyStatus.available_credits.toLocaleString()} / ${tavilyStatus.budget_cap.toLocaleString()} credits available`
+                  ? `Tavily Search: ${tavilyStatus.available ? "available" : "unavailable"}`
                   : "Local retrieval active"}
               </p>
             </div>

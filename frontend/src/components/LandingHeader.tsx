@@ -105,11 +105,11 @@ export function LandingHeader({
           {tavilyStatus?.configured ? (
             <div
               className="landing-tavily-pill"
-              title={`Live web retrieval active via Tavily Search API (${tavilyStatus.available_credits.toLocaleString()} of ${tavilyStatus.budget_cap.toLocaleString()} credits available)`}
+              title={tavilyStatus.available ? "Live web retrieval active via Tavily Search" : "Tavily Search unavailable"}
             >
               <span className="tavily-dot" />
               <span className="mono-label">
-                TAVILY: {tavilyStatus.available_credits.toLocaleString()} CREDITS
+                {tavilyStatus.available ? "LIVE WEB" : "DEMO ONLY"}
               </span>
             </div>
           ) : engineOnline ? (
@@ -220,7 +220,7 @@ export function LandingHeader({
               </div>
               <p className="drawer-status-meta mono-label">
                 {tavilyStatus?.configured
-                  ? `Tavily Search: ${tavilyStatus.available_credits.toLocaleString()} / ${tavilyStatus.budget_cap.toLocaleString()} credits`
+                  ? `Tavily Search: ${tavilyStatus.available ? "available" : "unavailable"}`
                   : "Dense local retrieval corpus active"}
               </p>
               <div className="drawer-quick-cta-row">
