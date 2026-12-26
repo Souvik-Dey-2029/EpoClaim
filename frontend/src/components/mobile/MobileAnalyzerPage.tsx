@@ -111,6 +111,7 @@ export function MobileAnalyzerPage({
               setPrompt(p.prompt);
               setResponseText(p.response);
               setContextDocs(p.context);
+              setEnableLiveSearch(false);
             }}
             style={{
               flex: "0 0 auto",
@@ -144,7 +145,14 @@ export function MobileAnalyzerPage({
       >
         <textarea
           value={responseText}
-          onChange={(e) => setResponseText(e.target.value)}
+          onChange={(e) => {
+            setResponseText(e.target.value);
+            if (contextDocs.trim() || prompt.trim()) {
+              setPrompt("");
+              setContextDocs("");
+              setEnableLiveSearch(true);
+            }
+          }}
           placeholder="Paste AI-generated answer to verify..."
           rows={4}
           style={{
@@ -240,6 +248,15 @@ export function MobileAnalyzerPage({
           </div>
         )}
 
+        <label style={{ display: "inline-flex", alignItems: "center", gap: "0.45rem", fontSize: "0.875rem", marginBottom: "0.65rem", cursor: "pointer" }}>
+          <input
+            type="checkbox"
+            checked={enableLiveSearch}
+            onChange={(e) => setEnableLiveSearch(e.target.checked)}
+          />
+          <span>Search the live web</span>
+        </label>
+
         <button
           type="button"
           onClick={onAnalyze}
@@ -249,6 +266,9 @@ export function MobileAnalyzerPage({
         >
           {loading ? "Verifying Claims..." : "Verify Answer ➔"}
         </button>
+        <p style={{ fontSize: "0.75rem", opacity: 0.72, marginTop: "0.5rem", marginBottom: 0 }}>
+          AI-assisted check. It can be wrong; open the sources. Your text is sent to our search and AI providers; don&apos;t paste private data.
+        </p>
 
         {error && (
           <div style={{ padding: "0.65rem", borderRadius: "8px", background: "rgba(239, 68, 68, 0.15)", border: "1px solid rgba(239, 68, 68, 0.4)", color: "#FCA5A5", fontSize: "0.8rem" }}>
