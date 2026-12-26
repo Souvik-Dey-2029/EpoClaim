@@ -263,7 +263,7 @@ export function OptionsApp() {
                 <div style={{ background: "rgba(52, 211, 153, 0.12)", padding: "6px 8px", borderRadius: "6px", textAlign: "center" }}>
                   <div style={{ fontSize: "0.65rem", color: "#a8a29e", textTransform: "uppercase" }}>Available</div>
                   <div style={{ fontSize: "0.95rem", fontWeight: 700, color: "#34d399" }}>
-                    {tavilyStatus.available_credits.toLocaleString()} / {tavilyStatus.budget_cap.toLocaleString()}
+                    {tavilyStatus.available ? "Live web: ready" : "Live web: unavailable"}
                   </div>
                 </div>
                 <div style={{ background: "rgba(240, 229, 206, 0.08)", padding: "6px 8px", borderRadius: "6px", textAlign: "center" }}>

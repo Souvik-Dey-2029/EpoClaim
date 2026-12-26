@@ -109,7 +109,7 @@ export function LandingHeader({
             >
               <span className="tavily-dot" />
               <span className="mono-label">
-                {tavilyStatus.available ? "LIVE WEB" : "DEMO ONLY"}
+                {tavilyStatus.available ? "Live web" : "Search unavailable"}
               </span>
             </div>
           ) : engineOnline ? (

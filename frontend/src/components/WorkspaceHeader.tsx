@@ -178,10 +178,10 @@ export function WorkspaceHeader({
             >
               <span className="credit-icon" aria-hidden="true">⚡</span>
               <span className="credit-count font-mono">
-                {tavilyStatus.available ? "Live" : "Off"}
+                {tavilyStatus.available ? "Live web" : "Search unavailable"}
               </span>
               <span className="credit-total font-mono">
-                web
+
               </span>
               <span className="credit-unit">credits</span>
             </div>

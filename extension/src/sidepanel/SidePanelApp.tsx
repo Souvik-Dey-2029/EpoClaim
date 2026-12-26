@@ -125,8 +125,8 @@ export function SidePanelApp() {
       const r = await fetch(`${url}/api/v1/tavily/status`, { cache: "no-store" });
       if (r.ok) {
         const data = await r.json();
-        if (data && typeof data.budget_cap === "number") {
-          setTavilyCredits({ available: data.available_credits, cap: data.budget_cap });
+        if (data && typeof data.available === "boolean") {
+          setTavilyCredits({ available: data.available ? 1 : 0, cap: 1 });
         }
       }
     } catch {}

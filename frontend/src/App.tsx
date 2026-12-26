@@ -65,9 +65,9 @@ export function App() {
 
   // Analyzer state
   const [prompt, setPrompt] = useState("");
-  const [responseText, setResponseText] = useState(PRESET_SCENARIOS[0].response);
-  const [contextDocs, setContextDocs] = useState(PRESET_SCENARIOS[0].context);
-  const [enableLiveSearch, setEnableLiveSearch] = useState(false);
+  const [responseText, setResponseText] = useState("");
+  const [contextDocs, setContextDocs] = useState("");
+  const [enableLiveSearch, setEnableLiveSearch] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [report, setReport] = useState<FinalReport | null>(null);

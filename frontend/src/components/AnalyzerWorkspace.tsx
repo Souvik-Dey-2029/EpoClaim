@@ -164,8 +164,8 @@ export function AnalyzerWorkspace({
                 onClick={() => {
                   setPrompt(preset.prompt);
                   setResponseText(preset.response);
-                  setContextDocs(preset.context);
-                  setEnableLiveSearch(false);
+                  setContextDocs("");
+                  setEnableLiveSearch(true);
                 }}
                 title={`Load scenario: ${preset.label}`}
               >

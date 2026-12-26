@@ -60,7 +60,7 @@ def _check_ip_rate_limit(http_request: Request) -> None:
         retry_after = max(1, int(86400 - (now - day_q[0])))
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            detail="Daily free verification limit reached (300 requests per day). Demo samples still work.",
+            detail="Daily free verification limit reached (300 requests per day). Please try again tomorrow.",
             headers={"Retry-After": str(retry_after)},
         )
 
@@ -84,12 +84,12 @@ def _check_global_daily_caps(enable_live_search: bool) -> None:
     if enable_live_search and max_searches > 0 and _DAILY_COUNTERS["searches"] >= max_searches:
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            detail="Today's free verification limit is reached; demo samples still work.",
+            detail="Today's free verification limit is reached. Please try again tomorrow.",
         )
     if max_judge > 0 and _DAILY_COUNTERS["judge_calls"] >= max_judge:
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            detail="Today's free verification limit is reached; demo samples still work.",
+            detail="Today's free verification limit is reached. Please try again tomorrow.",
         )
     if enable_live_search:
         _DAILY_COUNTERS["searches"] += 1

@@ -12520,9 +12520,12 @@ html, body {
 }
 
 .cinematic-film-container.mode-accessible-stacked .stage-content-wrap {
-  height: auto;
   max-height: none;
+  overflow: visible;
+  min-height: auto;
+  height: auto;
   gap: 2rem;
+  padding: 5.5rem 2rem 3rem;
 }
 
 .cinematic-film-container.mode-accessible-stacked .film-hourglass-anchor {

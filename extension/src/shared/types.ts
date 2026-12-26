@@ -258,10 +258,11 @@ export interface ExtractedAnswer {
 export interface TavilyStatus {
   configured: boolean;
   search_depth: string;
-  budget_cap: number;
+  available?: boolean;
+  budget_cap?: number;
   consumed_credits: number;
   reserved_credits: number;
-  available_credits: number;
+  available_credits?: number;
   cache_hits: number;
   active_cached_queries: number;
   successful_searches: number;

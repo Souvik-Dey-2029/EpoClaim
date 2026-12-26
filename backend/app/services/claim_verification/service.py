@@ -190,7 +190,7 @@ class ClaimVerificationService:
                     neutral_score=1.0,
                     verification_confidence=0.5,
                     evidence_ids=[],
-                    explanation="No relevant evidence was found to corroborate or refute this claim.",
+                    explanation="No source found that settles this.",
                 ),
                 [],
                 [],
@@ -299,14 +299,14 @@ class ClaimVerificationService:
         if judge_unavailable and not (supporting and not contradicting and agg_support >= 0.85):
             verdict = VerificationVerdict.INSUFFICIENT_EVIDENCE
             confidence = 0.4
-            explanation = "judge_unavailable: LLM judge is unavailable; cannot verify decisively."
+            explanation = "The AI judge is busy, so this claim was not checked. Retry."
             evidence_ids = [r.evidence_id for r in clean_records[:3]]
             supporting = []
             contradicting = []
         elif max(agg_support, agg_contra) < 0.45:
             verdict = VerificationVerdict.INSUFFICIENT_EVIDENCE
             confidence = round(max(agg_support, agg_contra, 0.3), 2)
-            explanation = "Retrieved evidence is insufficient to establish or refute this claim."
+            explanation = "No source found that settles this."
             evidence_ids = [r.evidence_id for r in clean_records[:3]]
         elif agg_support - agg_contra >= 0.20:
             verdict = VerificationVerdict.SUPPORTED

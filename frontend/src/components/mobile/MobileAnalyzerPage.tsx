@@ -110,8 +110,8 @@ export function MobileAnalyzerPage({
             onClick={() => {
               setPrompt(p.prompt);
               setResponseText(p.response);
-              setContextDocs(p.context);
-              setEnableLiveSearch(false);
+              setContextDocs("");
+              setEnableLiveSearch(true);
             }}
             style={{
               flex: "0 0 auto",

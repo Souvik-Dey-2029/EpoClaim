@@ -188,8 +188,9 @@ export function CinematicScrollLanding({
 
   // ── Stage visibility styles ──────────────────────────────────────────────
 
+  const useNaturalScroll = true;
   // Stage 1 — dramatic scale-out on departure
-  const stage1Style = isReducedMotion
+  const stage1Style = useNaturalScroll
     ? { opacity: 1 }
     : (() => {
         const end1 = STAGE_THRESHOLDS[1];
@@ -207,15 +208,15 @@ export function CinematicScrollLanding({
         };
       })();
 
-  const stage2Style = isReducedMotion ? { opacity: 1 } : calcStageStyle(p, 1, STAGE_THRESHOLDS, 32);
+  const stage2Style = useNaturalScroll ? { opacity: 1 } : calcStageStyle(p, 1, STAGE_THRESHOLDS, 32);
   // Stage 3 gets extended hold ratio (0.60) so pipeline cards have full viewport time
-  const stage3Style = isReducedMotion ? { opacity: 1 } : calcStageStyle(p, 2, STAGE_THRESHOLDS, 32, 0.60);
-  const stage4Style = isReducedMotion ? { opacity: 1 } : calcStageStyle(p, 3, STAGE_THRESHOLDS, 32);
-  const stage5Style = isReducedMotion ? { opacity: 1 } : calcStageStyle(p, 4, STAGE_THRESHOLDS, 32);
-  const stage6Style = isReducedMotion ? { opacity: 1 } : calcStageStyle(p, 5, STAGE_THRESHOLDS, 32);
+  const stage3Style = useNaturalScroll ? { opacity: 1 } : calcStageStyle(p, 2, STAGE_THRESHOLDS, 32, 0.60);
+  const stage4Style = useNaturalScroll ? { opacity: 1 } : calcStageStyle(p, 3, STAGE_THRESHOLDS, 32);
+  const stage5Style = useNaturalScroll ? { opacity: 1 } : calcStageStyle(p, 4, STAGE_THRESHOLDS, 32);
+  const stage6Style = useNaturalScroll ? { opacity: 1 } : calcStageStyle(p, 5, STAGE_THRESHOLDS, 32);
 
   // Stage 7 — cinematic rise finale
-  const stage7Style = isReducedMotion
+  const stage7Style = useNaturalScroll
     ? { opacity: 1 }
     : (() => {
         const start7 = STAGE_THRESHOLDS[6];
@@ -265,12 +266,12 @@ export function CinematicScrollLanding({
 
   // Pipeline step reveals sequentially during Stage 3
   const pipelineStepVisible = (idx: number) =>
-    isReducedMotion ? true : activePipelineStep >= idx;
+    useNaturalScroll ? true : activePipelineStep >= idx;
 
   return (
     <div
       className={`cinematic-film-container ${
-        isReducedMotion ? "mode-accessible-stacked" : "mode-continuous-film"
+        useNaturalScroll ? "mode-accessible-stacked" : "mode-continuous-film"
       }`}
       ref={containerRef}
     >
