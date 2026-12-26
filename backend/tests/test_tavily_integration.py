@@ -363,7 +363,8 @@ def test_public_budget_increase_endpoint_removed():
     status_resp = client.get("/api/v1/tavily/status")
     assert status_resp.status_code == 200
     data = status_resp.json()
-    assert "budget_cap" in data
+    assert "configured" in data
+    assert "available" in data
 
 
 # 16. Automatic increase is impossible (no auto-bumping; reject decreases below consumed)
@@ -526,7 +527,7 @@ def test_local_evidence_workflow_preserved(monkeypatch):
     from tests.mock_judge import DeterministicMockJudge
     monkeypatch.setattr(endpoints, "pipeline", EpoClaimPipeline(semantic_provider=DeterministicMockJudge()))
     async def _run():
-        pipeline = EpoClaimPipeline()
+        pipeline = EpoClaimPipeline(semantic_provider=DeterministicMockJudge())
         req = AnalyzeRequest(
             response_text="Albert Einstein won the Nobel Prize in Physics for his explanation of the photoelectric effect.",
             context_documents=[
@@ -549,7 +550,7 @@ def test_analyze_contract_compatibility(monkeypatch):
     from tests.mock_judge import DeterministicMockJudge
     monkeypatch.setattr(endpoints, "pipeline", EpoClaimPipeline(semantic_provider=DeterministicMockJudge()))
     async def _run():
-        pipeline = EpoClaimPipeline()
+        pipeline = EpoClaimPipeline(semantic_provider=DeterministicMockJudge())
         req = AnalyzeRequest(
             response_text="Mira Murati is the CEO of OpenAI.",
             context_documents=[

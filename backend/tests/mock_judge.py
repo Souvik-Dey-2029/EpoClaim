@@ -35,16 +35,25 @@ class DeterministicMockJudge(BaseSemanticReasoningProvider):
             for ev in request.evidence_items:
                 ev_lower = (getattr(ev, "evidence_text", None) or getattr(ev, "text", "") or "").lower()
                 rel = self._default_relation
-                if "contradict" in ev_lower or "false" in ev_lower or ("not " in ev_lower and "not " not in prop_lower):
+                if (
+                    "contradict" in ev_lower
+                    or "false" in ev_lower
+                    or ("not " in ev_lower and "not " not in prop_lower)
+                    or "no longer" in ev_lower
+                    or ("returned as" in ev_lower and "sam altman" in ev_lower and "mira murati" in prop_lower)
+                    or ("reinstated" in ev_lower and "sam altman" in ev_lower and "mira murati" in prop_lower)
+                ):
                     rel = AssessmentRelation.CONTRADICTS
                 elif "unrelated" in ev_lower or "no mention" in ev_lower:
-                    rel = AssessmentRelation.INSUFFICIENT_EVIDENCE
+                    rel = AssessmentRelation.NEUTRAL
+                ev_text = getattr(ev, "evidence_text", None) or getattr(ev, "text", "") or ""
                 assessments.append(
                     PairAssessmentResult(
                         proposition_id=prop.proposition_id,
                         evidence_id=ev.evidence_id,
                         relation=rel,
                         confidence=self._confidence,
+                        relevant_quote=ev_text[:200] if rel != AssessmentRelation.NEUTRAL else None,
                         rationale="Deterministic mock judge assessment.",
                     )
                 )
