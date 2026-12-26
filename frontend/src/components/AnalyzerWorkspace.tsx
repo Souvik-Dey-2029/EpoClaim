@@ -274,7 +274,7 @@ export function AnalyzerWorkspace({
                         <span>Enable Live Web Retrieval (Tavily API)</span>
                         {tavilyStatus?.configured ? (
                           <span className="tavily-credit-badge">
-                            {tavilyStatus.available_credits.toLocaleString()} / {tavilyStatus.budget_cap.toLocaleString()} credits
+                            {tavilyStatus.available ? "Live web ready" : "Live web unavailable"}
                           </span>
                         ) : (
                           <span className="tavily-credit-badge is-fallback">
