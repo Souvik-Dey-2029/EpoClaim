@@ -9,6 +9,8 @@ if str(backend_dir) not in sys.path:
     sys.path.insert(0, str(backend_dir))
 
 from app.main import app
+from app.services.pipeline import EpoClaimPipeline
+from tests.mock_judge import DeterministicMockJudge
 
 client = TestClient(app)
 
@@ -27,7 +29,9 @@ def test_empty_input_validation():
     assert response.status_code == 422
 
 
-def test_analyze_endpoint_with_context():
+def test_analyze_endpoint_with_context(monkeypatch):
+    from app.api.v1 import endpoints
+    monkeypatch.setattr(endpoints, "pipeline", EpoClaimPipeline(semantic_provider=DeterministicMockJudge()))
     payload = {
         "prompt": "Who is the CEO of OpenAI?",
         "response_text": "Sam Altman is the CEO of OpenAI.",

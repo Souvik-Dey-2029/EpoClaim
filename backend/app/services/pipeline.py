@@ -22,6 +22,7 @@ from app.core.temporal import parse_datetime
 from app.core.config import settings
 
 from app.services.claim_extraction.service import ClaimExtractionService
+from app.services.claim_extraction.chunking import chunk_text_deterministically
 from app.services.claim_normalization.service import ClaimNormalizationService
 from app.services.temporal_analysis.service import TemporalAnalysisService
 from app.services.evidence_research.service import EvidenceResearchService
@@ -103,8 +104,23 @@ class EpoClaimPipeline:
 
         ref_dt = parse_datetime(request.reference_date) if request.reference_date else None
 
-        # 2. Claim Extraction
-        raw_claims = self.extractor.extract_claims(cleaned_text)
+        # 2. Bounded, Deterministic Claim Extraction (with chunking for long answers)
+        chunks, truncated_by_limit = chunk_text_deterministically(cleaned_text)
+        raw_claims: List[AtomicClaim] = []
+        seen_claim_keys: set[str] = set()
+        for chunk in chunks:
+            chunk_claims = self.extractor.extract_claims(chunk.text)
+            for claim in chunk_claims:
+                if claim.start_char is not None:
+                    claim.start_char += chunk.start_offset
+                if claim.end_char is not None:
+                    claim.end_char += chunk.start_offset
+                norm_key = re.sub(r"\s+", " ", (claim.original_text or "").strip().lower())
+                if norm_key and norm_key in seen_claim_keys:
+                    continue
+                if norm_key:
+                    seen_claim_keys.add(norm_key)
+                raw_claims.append(claim)
 
         # 3. Claim Normalization & Temporal Classification
         normalized_claims: List[AtomicClaim] = []
@@ -230,6 +246,8 @@ class EpoClaimPipeline:
             "search_queries_executed": research_metadata["searches_executed"],
             "cache_hits": research_metadata["cache_hits"],
             "web_search_errors": research_metadata.get("errors", []),
+            "chunks_processed": len(chunks),
+            "truncated_by_resource_limit": truncated_by_limit,
             "models_used": {
                 "dense_retrieval": self.dense.model_name,
                 "nli_reranker": self.reranker.model_name,

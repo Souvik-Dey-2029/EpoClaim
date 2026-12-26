@@ -216,11 +216,15 @@ export interface TabMonitoringState {
   platform: SupportedPlatform;
   isMonitoring: boolean;
   verificationState: VerificationState;
+  activeAnswerHash?: string;
+  activeRequestId?: string;
   lastFingerprint?: string;
   lastResponseText?: string;
   lastPrompt?: string;
   lastReport?: FinalReport | null;
   errorMessage?: string | null;
+  errorStatusCode?: number;
+  retryAfterSeconds?: number;
   lastUpdated: number;
 }
 

@@ -3,7 +3,8 @@
  * Coordinates tab monitoring, keyboard shortcuts, backend verification, and side panel state.
  */
 
-import { EpoClaimApiClient } from "../api/epoclaim-client.ts";
+import { EpoClaimApiClient, EpoClaimClientError } from "../api/epoclaim-client.ts";
+import { computeSha256Hash } from "../shared/utils.ts";
 import {
   ExtensionMessage,
   MessageResponse,
@@ -436,7 +437,25 @@ class BackgroundService {
 
     this.inFlightVerifications.add(lockKey);
 
-    const state = (await loadTabState(tabId)) || {
+    const answerHash = await computeSha256Hash(answer.text);
+    const requestId =
+      typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
+    const existingState = await loadTabState(tabId);
+    if (
+      existingState &&
+      existingState.activeAnswerHash === answerHash &&
+      existingState.verificationState === "completed" &&
+      existingState.lastReport
+    ) {
+      // Avoid duplicate analysis of unchanged content
+      this.inFlightVerifications.delete(lockKey);
+      return;
+    }
+
+    const state: TabMonitoringState = existingState || {
       tabId,
       url: "",
       platform: answer.platform,
@@ -445,12 +464,17 @@ class BackgroundService {
       lastUpdated: Date.now(),
     };
 
-    // Update state to 'verifying'
+    // Immediately invalidate previous result when selected answer changes
     state.verificationState = "verifying";
+    state.activeAnswerHash = answerHash;
+    state.activeRequestId = requestId;
     state.lastFingerprint = answer.fingerprint;
     state.lastResponseText = answer.text;
     state.lastPrompt = answer.prompt;
+    state.lastReport = null;
     state.errorMessage = null;
+    state.errorStatusCode = undefined;
+    state.retryAfterSeconds = undefined;
     state.lastUpdated = Date.now();
     await saveTabState(state);
     this.broadcastTabStateChange(state);
@@ -473,21 +497,41 @@ class BackgroundService {
         enable_live_search: settings.enableLiveSearch,
       });
 
+      const latestState = await loadTabState(tabId);
+      if (latestState && latestState.activeRequestId && latestState.activeRequestId !== requestId) {
+        console.info(`[EpoClaim ServiceWorker] Discarding stale result for request ${requestId} (active: ${latestState.activeRequestId})`);
+        return;
+      }
+
       console.info(`[EpoClaim ServiceWorker] Verification completed. Report ID: ${report.report_id}. Claims: ${report.total_claims}`);
 
       state.verificationState = "completed";
       state.lastReport = report;
+      state.errorMessage = null;
+      state.errorStatusCode = undefined;
+      state.retryAfterSeconds = undefined;
       state.lastUpdated = Date.now();
       await saveTabState(state);
 
       this.sendNotificationToTab(tabId, "completed", report);
       this.broadcastTabStateChange(state);
     } catch (err: unknown) {
+      const latestState = await loadTabState(tabId);
+      if (latestState && latestState.activeRequestId && latestState.activeRequestId !== requestId) {
+        console.info(`[EpoClaim ServiceWorker] Discarding stale error for request ${requestId}`);
+        return;
+      }
+
       const msg = err instanceof Error ? err.message : String(err);
       console.error("[EpoClaim ServiceWorker] Verification failed:", msg);
 
       state.verificationState = "error";
+      state.lastReport = null;
       state.errorMessage = msg;
+      if (err instanceof EpoClaimClientError) {
+        state.errorStatusCode = err.statusCode;
+        state.retryAfterSeconds = err.retryAfterSeconds;
+      }
       state.lastUpdated = Date.now();
       await saveTabState(state);
 

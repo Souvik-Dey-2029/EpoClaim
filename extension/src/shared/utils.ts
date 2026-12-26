@@ -58,6 +58,25 @@ export function computeFingerprint(text: string): string {
 }
 
 /**
+ * Compute a stable SHA-256 content hash for answer identity.
+ * Uses Web Crypto API when available, falling back to 64-bit fingerprint.
+ */
+export async function computeSha256Hash(text: string): Promise<string> {
+  const normalized = normalizeExtractedText(text);
+  if (!normalized) return "empty";
+
+  if (typeof crypto !== "undefined" && crypto.subtle) {
+    const encoder = new TextEncoder();
+    const data = encoder.encode(normalized);
+    const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  return computeFingerprint(normalized);
+}
+
+/**
  * Validate that a URL is a safe HTTP or HTTPS URL before opening or rendering.
  */
 export function isSafeUrl(url?: string | null): boolean {
