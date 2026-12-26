@@ -53,38 +53,37 @@ function calcStageStyle(
   p: number,
   stageIdx: number,
   thresholds: number[],
-  yOffset = 28,
-  holdRatio = 0.55
+  yOffset = 24,
+  _holdRatio = 0.55
 ) {
   const start = thresholds[stageIdx];
   const end = thresholds[stageIdx + 1];
   const range = end - start;
-  const fadeInEnd = start + range * 0.18;
-  const holdEnd = start + range * (0.18 + holdRatio);
+  const inStart = stageIdx === 0 ? start : start - range * 0.15;
+  const inEnd = start + range * 0.15;
+  const outStart = end - range * 0.15;
+  const outEnd = stageIdx === thresholds.length - 2 ? end : end + range * 0.05;
 
-  if (p < start - 0.005 || p > end + 0.005) {
+  if (p < inStart - 0.005 || p > outEnd + 0.005) {
     return {
       opacity: 0,
-      transform: `translateY(${p < start ? yOffset : -yOffset * 0.5}px)`,
+      transform: `translateY(${p < inStart ? yOffset : -yOffset}px)`,
       pointerEvents: "none" as const,
       visibility: "hidden" as const,
     };
   }
 
-  let opacity = 0;
+  let opacity = 1;
   let ty = 0;
 
-  if (p <= fadeInEnd) {
-    const t = easeInOut((p - start) / (fadeInEnd - start + 1e-9));
+  if (p < inEnd) {
+    const t = easeInOut((p - inStart) / (inEnd - inStart + 1e-9));
     opacity = t;
     ty = yOffset * (1 - t);
-  } else if (p <= holdEnd) {
-    opacity = 1;
-    ty = 0;
-  } else {
-    const t = easeInOut((p - holdEnd) / (end - holdEnd + 1e-9));
+  } else if (p > outStart) {
+    const t = easeInOut((p - outStart) / (outEnd - outStart + 1e-9));
     opacity = 1 - t;
-    ty = -yOffset * 0.4 * t;
+    ty = -yOffset * t;
   }
 
   opacity = Math.max(0, Math.min(1, opacity));
