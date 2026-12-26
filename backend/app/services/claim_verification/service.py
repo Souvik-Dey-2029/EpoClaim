@@ -16,6 +16,7 @@ from app.core.config import settings
 from app.services.claim_verification.semantic_matcher import GeneralSemanticVerifier
 from app.services.claim_verification.scoring import (
     deduplicate_evidence_records,
+    keep_strongest_per_domain,
     calculate_evidence_weights,
     aggregate_evidence_scores,
     aggregate_cluster_evidence_scores,
@@ -250,7 +251,19 @@ class ClaimVerificationService:
             elif contra >= settings.contradiction_threshold and contra > ent:
                 contradicting.append(rec)
 
-        # 2. Compute aggregate heuristic support (S) and contradiction (C) scores
+        # 2. Keep only the strongest item per registrable domain, then compute aggregate S and C
+        domain_records = keep_strongest_per_domain(clean_records, pair_scores_by_ev)
+        domain_triples = [
+            (
+                pair_scores_by_ev[r.evidence_id][0],
+                pair_scores_by_ev[r.evidence_id][1],
+                pair_scores_by_ev[r.evidence_id][2],
+                getattr(r, "relevance_score", 0.8) or 0.8,
+                getattr(r, "source_quality", 0.9) or 0.9,
+            )
+            for r in domain_records
+        ]
+
         use_cluster_scoring = (
             enable_correlation_discounting
             if enable_correlation_discounting is not None
@@ -258,8 +271,7 @@ class ClaimVerificationService:
         )
 
         if use_cluster_scoring:
-            # Group evidence by cluster and compute capped scores
-            _, clusters = cluster_evidence_records(clean_records)
+            _, clusters = cluster_evidence_records(domain_records)
             cluster_triples: List[List[Tuple[float, float, float, float, float]]] = []
             for cl in clusters:
                 c_triples: List[Tuple[float, float, float, float, float]] = []
@@ -271,9 +283,9 @@ class ClaimVerificationService:
                 cluster_triples.append(c_triples)
             agg_support, agg_contra = aggregate_cluster_evidence_scores(cluster_triples)
         else:
-            agg_support, agg_contra = aggregate_evidence_scores(evidence_triples)
+            agg_support, agg_contra = aggregate_evidence_scores(domain_triples)
 
-        # 3. Formulate verdict
+        # 3. Formulate verdict using P0.5 thresholds
         if judge_unavailable and not (supporting and not contradicting and agg_support >= 0.85):
             verdict = VerificationVerdict.INSUFFICIENT_EVIDENCE
             confidence = 0.4
@@ -281,40 +293,29 @@ class ClaimVerificationService:
             evidence_ids = [r.evidence_id for r in clean_records[:3]]
             supporting = []
             contradicting = []
-        elif supporting and not contradicting:
+        elif max(agg_support, agg_contra) < 0.45:
+            verdict = VerificationVerdict.INSUFFICIENT_EVIDENCE
+            confidence = round(max(agg_support, agg_contra, 0.3), 2)
+            explanation = "Retrieved evidence is insufficient to establish or refute this claim."
+            evidence_ids = [r.evidence_id for r in clean_records[:3]]
+        elif agg_support - agg_contra >= 0.20:
             verdict = VerificationVerdict.SUPPORTED
             confidence = agg_support
             explanation = f"Claim is verified and supported by {len(supporting)} authoritative source(s)."
             evidence_ids = [r.evidence_id for r in supporting]
-
-        elif contradicting and not supporting:
+        elif agg_contra - agg_support >= 0.20:
             verdict = VerificationVerdict.CONTRADICTED
             confidence = agg_contra
             explanation = f"Claim is directly contradicted by {len(contradicting)} source(s)."
             evidence_ids = [r.evidence_id for r in contradicting]
-
-        elif supporting and contradicting:
-            # Conflicting evidence exists; freshness stage will evaluate chronological supersedence
-            verdict = VerificationVerdict.CONTRADICTED
+        else:
+            verdict = VerificationVerdict.CONFLICTING
             confidence = max(agg_contra, agg_support)
             explanation = (
-                f"Conflicting evidence detected: supported by {len(supporting)} source(s) "
-                f"but contradicted by {len(contradicting)} source(s)."
+                f"Sources disagree: supported by {len(supporting)} source(s) "
+                f"and contradicted by {len(contradicting)} source(s)."
             )
             evidence_ids = [r.evidence_id for r in supporting + contradicting]
-
-        else:
-            # If evidence mentions the entity but neither supports nor contradicts
-            if clean_records:
-                 verdict = VerificationVerdict.INSUFFICIENT_EVIDENCE
-                 confidence = round(max(agg_support, agg_contra, 0.3), 2)
-                 explanation = "Retrieved evidence is relevant but inconclusive for this specific claim."
-                 evidence_ids = [r.evidence_id for r in clean_records[:3]]
-            else:
-                verdict = VerificationVerdict.INSUFFICIENT_EVIDENCE
-                confidence = 0.4
-                explanation = "No relevant evidence was found to corroborate or refute this claim."
-                evidence_ids = []
 
         result = VerificationResult(
             claim_id=claim.claim_id,

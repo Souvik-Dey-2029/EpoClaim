@@ -73,6 +73,35 @@ def calculate_evidence_weights(
     return max(0.0, min(1.0, w_support)), max(0.0, min(1.0, w_contra))
 
 
+def _registrable_domain(domain_or_url: str) -> str:
+    d = (domain_or_url or "").lower().strip()
+    if "://" in d:
+        d = d.split("://", 1)[1].split("/", 1)[0]
+    d = d.split(":", 1)[0]
+    parts = [p for p in d.split(".") if p and p != "www"]
+    if len(parts) >= 2:
+        return ".".join(parts[-2:])
+    return d or "unknown"
+
+
+def keep_strongest_per_domain(
+    records: List[Any],
+    pair_scores: Dict[str, Tuple[float, float, float]],
+) -> List[Any]:
+    """Keep only the strongest evidence item per registrable domain."""
+    best_by_domain: Dict[str, Tuple[float, Any]] = {}
+    for rec in records:
+        dom = _registrable_domain(getattr(rec, "source_domain", "") or getattr(rec, "source_url", ""))
+        ent, contra, _ = pair_scores.get(rec.evidence_id, (0.0, 0.0, 1.0))
+        q_i = getattr(rec, "source_quality", 0.9) or 0.9
+        r_i = getattr(rec, "relevance_score", 0.8) or 0.8
+        strength = q_i * (0.6 + 0.4 * r_i) * max(ent, contra)
+        prev = best_by_domain.get(dom)
+        if prev is None or strength > prev[0]:
+            best_by_domain[dom] = (strength, rec)
+    return [item[1] for item in best_by_domain.values()]
+
+
 def aggregate_evidence_scores(
     evidence_triples: List[Tuple[float, float, float, float, float]],
 ) -> Tuple[float, float]:
