@@ -278,6 +278,10 @@ class GeneralSemanticVerifier:
             if not is_substring:
                 return 0.05, 0.85, 0.10
 
+        # 5b. Version number collision on shared context (e.g. GPT-4.1 vs GPT-4.2)
+        if c_versions and e_versions and c_versions != e_versions and overlap_ratio >= 0.45:
+            return 0.05, 0.90, 0.05
+
         # 6. Check for distinct grammatical subject head mismatch (e.g. Alice vs Bob, Mistral vs Acme)
         # If the asserted subject entity does not appear in evidence, high overlap
         # on context alone (e.g. "lead researcher", "announced in Paris") must not trigger entailment.
