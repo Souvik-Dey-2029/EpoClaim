@@ -18,7 +18,7 @@ from app.evaluation.runner import BenchmarkRunner
 from app.storage.repository import report_repo
 from app.storage.db import db_manager
 from app.core.config import settings
-from app.core.security import verify_developer_api_key
+from app.core.security import verify_admin_api_key, verify_developer_api_key
 from app.integrations.tavily import tavily_client
 
 # Core router containing endpoint handlers without prefix
@@ -68,6 +68,34 @@ def _check_ip_rate_limit(http_request: Request) -> None:
     day_q.append(now)
 
 
+_DAILY_COUNTERS: dict[str, Any] = {"date": "", "searches": 0, "judge_calls": 0}
+
+
+def _check_global_daily_caps(enable_live_search: bool) -> None:
+    import datetime as _dt
+    today = _dt.date.today().isoformat()
+    if _DAILY_COUNTERS["date"] != today:
+        _DAILY_COUNTERS["date"] = today
+        _DAILY_COUNTERS["searches"] = 0
+        _DAILY_COUNTERS["judge_calls"] = 0
+
+    max_searches = int(os.getenv("MAX_LIVE_SEARCHES_PER_DAY", "0") or 0)
+    max_judge = int(os.getenv("MAX_JUDGE_CALLS_PER_DAY", "0") or 0)
+    if enable_live_search and max_searches > 0 and _DAILY_COUNTERS["searches"] >= max_searches:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Today's free verification limit is reached; demo samples still work.",
+        )
+    if max_judge > 0 and _DAILY_COUNTERS["judge_calls"] >= max_judge:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Today's free verification limit is reached; demo samples still work.",
+        )
+    if enable_live_search:
+        _DAILY_COUNTERS["searches"] += 1
+    _DAILY_COUNTERS["judge_calls"] += 1
+
+
 @v1_core_router.post("/analyze", response_model=FinalReport, status_code=status.HTTP_200_OK)
 async def analyze_response(
     request: AnalyzeRequest,
@@ -76,6 +104,7 @@ async def analyze_response(
 ) -> FinalReport:
     """Analyze an AI-generated answer for factual correctness and temporal freshness."""
     _check_ip_rate_limit(http_request)
+    _check_global_daily_caps(request.enable_live_search)
     if _auth is None and len(request.response_text or "") > 4000:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -108,7 +137,7 @@ async def tavily_status(
 
 @v1_core_router.get("/bifrost/status", response_model=Dict[str, Any], status_code=status.HTTP_200_OK)
 async def bifrost_status(
-    _auth: Optional[str] = Depends(verify_developer_api_key),
+    _auth: Optional[str] = Depends(verify_admin_api_key),
 ) -> Dict[str, Any]:
     """Return backend-visible Bifrost LLM gateway operational and connectivity status."""
     configured_url = settings.bifrost_base_url or settings.bifrost_endpoint
@@ -201,7 +230,7 @@ async def get_analysis(
 @v1_core_router.post("/evaluate", response_model=BenchmarkReport, status_code=status.HTTP_200_OK)
 async def evaluate_scenarios(
     request: EvaluateRequest,
-    _auth: Optional[str] = Depends(verify_developer_api_key),
+    _auth: Optional[str] = Depends(verify_admin_api_key),
 ) -> BenchmarkReport:
     """Run an automated freshness and staleness benchmark evaluation."""
     try:
