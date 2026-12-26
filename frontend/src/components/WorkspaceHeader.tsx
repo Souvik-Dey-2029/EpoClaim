@@ -180,14 +180,10 @@ export function WorkspaceHeader({
               <span className="credit-count font-mono">
                 {tavilyStatus.available ? "Live web" : "Search unavailable"}
               </span>
-              <span className="credit-total font-mono">
-
-              </span>
-              <span className="credit-unit">credits</span>
             </div>
           ) : (
-            <div className="tavily-credit-indicator is-muted" title="Local search mode active">
-              <span className="credit-unit">Local Mode</span>
+            <div className="tavily-credit-indicator is-muted" title="Live web search">
+              <span className="credit-unit">Live web</span>
             </div>
           )}
         </div>

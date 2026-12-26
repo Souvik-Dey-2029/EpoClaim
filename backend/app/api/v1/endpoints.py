@@ -131,7 +131,7 @@ async def tavily_status(
     raw = tavily_client.get_operational_status()
     return {
         "configured": bool(raw.get("configured")),
-        "available": bool(raw.get("configured")) and (raw.get("available_credits") or 0) > 0,
+        "available": bool(raw.get("configured")),
     }
 
 
