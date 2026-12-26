@@ -329,7 +329,8 @@ class AnswerCorrectionService:
                     if contra_ev:
                         c_num = get_or_create_citation(contra_ev)
                         c_str = f" [{c_num}]"
-                        snippet = contra_ev.citation_text.strip().rstrip(".")
+                        snippet = re.sub(r"#+\s*", "", contra_ev.citation_text)
+                        snippet = re.sub(r"\s+", " ", snippet).strip().rstrip(".")
                         corrected_sentences.append(f"Rather than '{display_text}', reliable evidence confirms that {snippet}{c_str}.")
                     else:
                         corrected_sentences.append(f"The statement '{display_text}' is refuted by evidence.")

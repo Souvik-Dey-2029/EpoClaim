@@ -621,6 +621,25 @@ export function SidePanelApp() {
                     if (isContradiction) cls = "diff-contradicted";
                     else if (isOutdated) cls = "diff-amber";
 
+                    const ratherThanMatch = sentence.match(
+                      /^(Rather than\s+'[^']+'),\s*(reliable evidence confirms that\s+.+)$/i
+                    );
+
+                    if (ratherThanMatch) {
+                      return (
+                        <div key={idx} className="revised-point-item">
+                          <span className="point-number">
+                            {(idx + 1).toString().padStart(2, "0")}.
+                          </span>
+                          <div>
+                            <span className="diff-contradicted">{ratherThanMatch[1]}</span>
+                            <br />
+                            <span className="diff-correction">{ratherThanMatch[2]}</span>
+                          </div>
+                        </div>
+                      );
+                    }
+
                     return (
                       <div key={idx} className="revised-point-item">
                         <span className="point-number">
