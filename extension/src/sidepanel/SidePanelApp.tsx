@@ -650,6 +650,27 @@ export function SidePanelApp() {
                     );
                   });
                 })()}
+                {report.evidence_sources && report.evidence_sources.length > 0 && (
+                  <div style={{ marginTop: "6px", paddingTop: "6px", borderTop: "1px solid rgba(240, 229, 206, 0.12)", display: "flex", flexWrap: "wrap", gap: "6px" }}>
+                    {(report.evidence_sources || []).slice(0, 3).map((ev, evIdx) => {
+                      const safeUrl = sanitizeUrl(ev.source_url);
+                      if (!safeUrl) return null;
+                      return (
+                        <a
+                          key={ev.evidence_id || evIdx}
+                          href={safeUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="evidence-source-link"
+                          style={{ fontSize: "0.7rem" }}
+                        >
+                          <span>[{evIdx + 1}] {ev.source_domain || ev.source_title || "Source"}</span>
+                          <span className="ext-icon">↗</span>
+                        </a>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             </div>
           )}
