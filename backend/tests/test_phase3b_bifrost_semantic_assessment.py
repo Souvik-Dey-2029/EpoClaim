@@ -164,6 +164,7 @@ def test_rejection_of_unknown_ids_and_duplicates():
                                 "evidence_id": "ev_2",
                                 "relation": "SUPPORTS",
                                 "confidence": 0.88,
+                                "relevant_quote": "X also does Y.",
                                 "rationale": "valid other",
                             },
                         ]
@@ -226,6 +227,7 @@ def test_rejection_of_invalid_relations_and_confidence():
                                 "evidence_id": "ev_3",
                                 "relation": "CONTRADICTS",
                                 "confidence": 0.85,
+                                "relevant_quote": "Snippet 3",
                                 "rationale": "valid",
                             },
                         ]
@@ -472,7 +474,7 @@ def test_disabled_provider_makes_zero_http_calls(monkeypatch):
     
     res, sup, con = verifier.verify_claim(claim, [ev])
     assert called is False
-    assert res.verdict == VerificationVerdict.SUPPORTED
+    assert res.verdict == VerificationVerdict.INSUFFICIENT_EVIDENCE
 
 
 def test_temporally_ineligible_evidence_never_evaluated():

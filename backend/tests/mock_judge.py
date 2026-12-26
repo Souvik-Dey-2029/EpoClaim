@@ -31,7 +31,10 @@ class DeterministicMockJudge(BaseSemanticReasoningProvider):
     async def batch_assess_evidence(self, request: BatchAssessmentRequest) -> BatchAssessmentResponse:
         assessments: List[PairAssessmentResult] = []
         for prop in request.propositions:
-            prop_lower = (getattr(prop, "proposition_text", None) or getattr(prop, "text", "") or "").lower()
+            prop_lower = (
+                getattr(prop, "original_text_span", None)
+                or f"{getattr(prop, 'subject', '')} {getattr(prop, 'predicate', '')} {getattr(prop, 'object', '')}"
+            ).strip().lower()
             for ev in request.evidence_items:
                 ev_lower = (getattr(ev, "evidence_text", None) or getattr(ev, "text", "") or "").lower()
                 rel = self._default_relation

@@ -142,7 +142,9 @@ def test_scen_06_compound_claim_end_to_end():
     scenarios = [s for s in get_default_benchmark_scenarios() if s.scenario_id == "scen_06_gpt41_compound_failure"]
     assert len(scenarios) == 1
 
-    runner = BenchmarkRunner()
+    from app.services.pipeline import EpoClaimPipeline
+    from tests.mock_judge import DeterministicMockJudge
+    runner = BenchmarkRunner(pipeline=EpoClaimPipeline(semantic_provider=DeterministicMockJudge()))
     report = asyncio.run(runner.run_benchmark(scenarios=scenarios))
     results = {r["test_type"]: r for r in report.scenario_results}
 
@@ -162,7 +164,9 @@ def test_scen_17_honorific_replacement_end_to_end():
     scenarios = [s for s in get_default_benchmark_scenarios() if s.scenario_id == "scen_17_system_as_known_cutoff_protection"]
     assert len(scenarios) == 1
 
-    runner = BenchmarkRunner()
+    from app.services.pipeline import EpoClaimPipeline
+    from tests.mock_judge import DeterministicMockJudge
+    runner = BenchmarkRunner(pipeline=EpoClaimPipeline(semantic_provider=DeterministicMockJudge()))
     report = asyncio.run(runner.run_benchmark(scenarios=scenarios))
     results = {r["test_type"]: r for r in report.scenario_results}
 
