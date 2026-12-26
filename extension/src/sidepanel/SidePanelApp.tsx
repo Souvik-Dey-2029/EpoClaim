@@ -405,9 +405,9 @@ export function SidePanelApp() {
           {tavilyCredits && (
             <span
               className="tavily-pill"
-              title={`Tavily Credit Budget: ${tavilyCredits.available.toLocaleString()} of ${tavilyCredits.cap.toLocaleString()} credits remaining`}
+              title={tavilyCredits.available > 0 ? "Live web search is ready" : "Live web search is unavailable"}
             >
-              Tavily: {tavilyCredits.available.toLocaleString()} / {tavilyCredits.cap.toLocaleString()}
+              {tavilyCredits.available > 0 ? "Live web: ready" : "Live web: unavailable"}
             </span>
           )}
           <div className="engine-health-pill">
