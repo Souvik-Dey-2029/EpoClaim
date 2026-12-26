@@ -19,6 +19,7 @@ class ClaimAnalysisDetail(BaseModel):
     freshness: FreshnessResult
     supporting_evidence: List[EvidenceRecord] = Field(default_factory=list)
     contradicting_evidence: List[EvidenceRecord] = Field(default_factory=list)
+    retrieved_evidence: List[EvidenceRecord] = Field(default_factory=list)
 
 
 class FinalReport(BaseModel):

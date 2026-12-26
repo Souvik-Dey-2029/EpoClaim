@@ -223,6 +223,7 @@ class EpoClaimPipeline:
                     freshness=f_res,
                     supporting_evidence=sup,
                     contradicting_evidence=contra,
+                    retrieved_evidence=eligible_records[:6],
                 )
             )
 

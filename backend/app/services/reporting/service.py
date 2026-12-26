@@ -59,7 +59,7 @@ class ReportingService:
 
         # 1. Collect evidence directly attached as supporting or contradicting
         for detail in claim_details:
-            for ev in detail.supporting_evidence + detail.contradicting_evidence:
+            for ev in detail.supporting_evidence + detail.contradicting_evidence + detail.retrieved_evidence:
                 if ev.evidence_id not in unique_sources:
                     unique_sources[ev.evidence_id] = ev
 

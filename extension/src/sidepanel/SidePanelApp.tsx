@@ -717,7 +717,11 @@ export function SidePanelApp() {
 
                     <div className="claim-card-footer">
                       <span className="claim-confidence">
-                        Confidence: {Math.round((detail.verification?.verification_confidence ?? 0.85) * 100)}%
+                        {detail.verification?.verification_confidence === 0 &&
+                        (detail.verification?.verdict === "INSUFFICIENT_EVIDENCE" ||
+                          detail.verification?.verdict === "UNVERIFIED")
+                          ? "Confidence: Unverified"
+                          : `Confidence: ${Math.round((detail.verification?.verification_confidence ?? 0.85) * 100)}%`}
                       </span>
                       <span className="claim-expand-toggle">
                         {isExpanded ? "▲ Collapse details" : "▼ Expand rationale"}
