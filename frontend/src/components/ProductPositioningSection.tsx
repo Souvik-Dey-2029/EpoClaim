@@ -153,7 +153,7 @@ export function ProductPositioningSection({
             <ul className="pillar-feature-list">
               <li>
                 <span className="feat-check">✓</span>
-                <span>Typed Python (<code>pip install epoclaim</code>) &amp; TypeScript SDKs</span>
+                <span>Typed Python (<code>SDKs in the repository (not yet published)</code>) &amp; TypeScript SDKs</span>
               </li>
               <li>
                 <span className="feat-check">✓</span>

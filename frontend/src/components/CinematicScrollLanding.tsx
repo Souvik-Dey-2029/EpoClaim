@@ -731,8 +731,8 @@ export function CinematicScrollLanding({
                   { tag: "GUI WORKBENCH", title: "Answer Analyzer", desc: "Full investigative workbench with proposition graph, timeline playback, and citation reports." },
                   { tag: "BROWSER EXTENSION", title: "Chrome Extension", desc: "Real-time verification pill directly inside ChatGPT, Claude, and Gemini sessions." },
                   { tag: "DETERMINISTIC REST API", title: "POST /api/v1/analyze", desc: "Sub-500ms pipeline execution with structured proposition verification and citation JSON." },
-                  { tag: "TYPESCRIPT SDK", title: "npm i @epoclaim/sdk", desc: "Typed client for Next.js, Node.js, and web application frontends with streaming verification." },
-                  { tag: "PYTHON SDK", title: "pip install epoclaim", desc: "Native LangChain, LlamaIndex, and AutoGen tools for enterprise agent pipelines." },
+                  { tag: "TYPESCRIPT SDK", title: "SDKs in the repository (not yet published)", desc: "Typed client for Next.js, Node.js, and web application frontends with streaming verification." },
+                  { tag: "PYTHON SDK", title: "SDKs in the repository (not yet published)", desc: "Native LangChain, LlamaIndex, and AutoGen tools for enterprise agent pipelines." },
                 ].map((tp) => (
                   <div className="integration-touchpoint" key={tp.tag}>
                     <span className="touchpoint-tag">{tp.tag}</span>
@@ -792,7 +792,7 @@ for claim in report.claims:
     print(f"[{claim.verdict}] {claim.text}")
     print(f"  Validity Interval: {claim.validity_interval}")`}
                     {activeCodeTab === "curl" && `# 01: Execute deterministic REST verification
-curl -X POST "http://localhost:8000/api/v1/analyze" \\
+curl -X POST "${window.location.origin}/api/v1/analyze" \\
   -H "Content-Type: application/json" \\
   -d '{
     "prompt": "Who is the CEO of OpenAI?",
@@ -886,7 +886,7 @@ curl -X POST "http://localhost:8000/api/v1/analyze" \\
 
               <div className="footer-bottom-bar">
                 <span className="footer-copy mono-label">© {new Date().getFullYear()} EPOCLAIM. ALL RIGHTS RESERVED.</span>
-                <span className="footer-coords mono-label">LATENCY &lt; 500MS • DETERMINISTIC • ZERO HALLUCINATION TOLERANCE</span>
+                <span className="footer-coords mono-label">LATENCY &lt; 500MS • DETERMINISTIC • EVIDENCE-GROUNDED VERIFICATION</span>
               </div>
             </footer>
           </div>

@@ -278,7 +278,7 @@ export function AnalyzerWorkspace({
                           </span>
                         ) : (
                           <span className="tavily-credit-badge is-fallback">
-                            Dense local corpus active
+                            Demo evidence
                           </span>
                         )}
                       </span>

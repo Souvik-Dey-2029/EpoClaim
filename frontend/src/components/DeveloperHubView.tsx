@@ -41,7 +41,7 @@ function CodeSnippet({ code, language, filename }: CodeSnippetProps) {
 export function DeveloperHubView() {
   const [activeSection, setActiveSection] = useState<"overview" | "rest" | "ts" | "py" | "agents">("overview");
 
-  const restAnalyzeExample = `curl -X POST "http://localhost:8000/api/v1/analyze" \\
+  const restAnalyzeExample = `curl -X POST "${window.location.origin}/api/v1/analyze" \\
   -H "Content-Type: application/json" \\
   -H "X-API-Key: your-epoclaim-key" \\
   -d '{
@@ -76,7 +76,7 @@ export function DeveloperHubView() {
 
 // Initialize verification client
 const client = new EpoClaim({
-  baseUrl: process.env.EPOCLAIM_BASE_URL || "http://localhost:8000",
+  baseUrl: process.env.EPOCLAIM_BASE_URL || "${window.location.origin}",
   apiKey: process.env.EPOCLAIM_API_KEY,
   timeoutMs: 30000,
 });
@@ -102,7 +102,7 @@ verifyResponse();`;
 
 # Synchronous client for scripts and pipelines
 client = EpoClaim(
-    base_url="http://localhost:8000",
+    base_url="${window.location.origin}",
     api_key="your-api-key",
     timeout=30.0,
 )
@@ -123,7 +123,7 @@ from epoclaim import AsyncEpoClaim
 
 # High-concurrency async client for agents and ASGI services
 async def main():
-    async with AsyncEpoClaim(base_url="http://localhost:8000") as client:
+    async with AsyncEpoClaim(base_url="${window.location.origin}") as client:
         report = await client.analyze(
             response_text="Neil Armstrong walked on the moon in July 1969.",
             enable_live_search=False,
@@ -135,7 +135,7 @@ asyncio.run(main())`;
 
   const agentWorkflowExample = `import { EpoClaim } from "./sdks/typescript";
 
-const verifier = new EpoClaim({ baseUrl: "http://localhost:8000" });
+const verifier = new EpoClaim({ baseUrl: "${window.location.origin}" });
 
 // Autonomous verification barrier before returning final answer
 export async function verifyBeforeResponding(draftAnswer: string, userPrompt: string) {
@@ -184,15 +184,15 @@ export async function verifyBeforeResponding(draftAnswer: string, userPrompt: st
               Explore Integration
             </button>
             <div className="v2-doc-links">
-              <a href="http://localhost:8000/docs" target="_blank" rel="noreferrer" className="v2-link">
+              <a href="${window.location.origin}/docs" target="_blank" rel="noreferrer" className="v2-link">
                 OpenAPI Spec ↗
               </a>
               <span className="v2-sep">·</span>
-              <a href="http://localhost:8000/redoc" target="_blank" rel="noreferrer" className="v2-link">
+              <a href="${window.location.origin}/redoc" target="_blank" rel="noreferrer" className="v2-link">
                 ReDoc ↗
               </a>
               <span className="v2-sep">·</span>
-              <a href="http://localhost:8000/openapi.json" target="_blank" rel="noreferrer" className="v2-link">
+              <a href="${window.location.origin}/openapi.json" target="_blank" rel="noreferrer" className="v2-link">
                 Raw JSON ↗
               </a>
             </div>
@@ -203,7 +203,7 @@ export async function verifyBeforeResponding(draftAnswer: string, userPrompt: st
         <div className="v2-topology-panel">
           <div className="v2-topology-header">
             <span className="v2-topology-title">Verification Pipeline Topology</span>
-            <span className="v2-topology-status">Deterministic · Non-hallucinatory</span>
+            <span className="v2-topology-status">Deterministic · Source-grounded</span>
           </div>
 
           <div className="v2-continuous-pipeline">
@@ -404,7 +404,7 @@ export async function verifyBeforeResponding(draftAnswer: string, userPrompt: st
             <div className="v2-section-header">
               <h2 className="v2-section-title">REST API Reference (v1)</h2>
               <p className="v2-section-desc">
-                Base URL: <code>http://localhost:8000</code> with standard <code>/api/v1</code> route prefix.
+                Base URL: <code>${window.location.origin}</code> with standard <code>/api/v1</code> route prefix.
               </p>
             </div>
 
@@ -456,7 +456,7 @@ export async function verifyBeforeResponding(draftAnswer: string, userPrompt: st
                   </div>
                   <p className="v2-sub-text">Retrieve a previously persisted verification report by its ID.</p>
                   <CodeSnippet
-                    code={`curl -X GET "http://localhost:8000/api/v1/analysis/epo_096b41e259"`}
+                    code={`curl -X GET "${window.location.origin}/api/v1/analysis/epo_096b41e259"`}
                     language="bash"
                     filename="Retrieve Report"
                   />
@@ -469,7 +469,7 @@ export async function verifyBeforeResponding(draftAnswer: string, userPrompt: st
                   </div>
                   <p className="v2-sub-text">Query engine readiness, SQLite persistence, and search integrations.</p>
                   <CodeSnippet
-                    code={`curl -X GET "http://localhost:8000/api/v1/health"`}
+                    code={`curl -X GET "${window.location.origin}/api/v1/health"`}
                     language="bash"
                     filename="Health Check"
                   />
@@ -605,7 +605,7 @@ export async function verifyBeforeResponding(draftAnswer: string, userPrompt: st
           <div className="v2-footer-col">
             <span className="v2-footer-head">REST API Reference</span>
             <p className="v2-footer-text">Interactive OpenAPI documentation and parameters.</p>
-            <a href="http://localhost:8000/docs" target="_blank" rel="noreferrer" className="v2-footer-link">
+            <a href="${window.location.origin}/docs" target="_blank" rel="noreferrer" className="v2-footer-link">
               OpenAPI Swagger UI ↗
             </a>
           </div>
