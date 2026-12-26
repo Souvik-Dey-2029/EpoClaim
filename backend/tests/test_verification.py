@@ -44,6 +44,8 @@ def test_supported_claim_verification(verifier):
             source_domain="microsoft.com",
             citation_text="Satya Nadella is the Chief Executive Officer of Microsoft.",
             verification_context="Satya Nadella leads Microsoft as Chairman and Chief Executive Officer.",
+            retrieval_score=0.9,
+            quality_score=0.9,
         )
     ]
     res, sup, contra = verifier.verify_claim(claim, evidence)

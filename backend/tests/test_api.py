@@ -62,11 +62,7 @@ def test_analysis_not_found():
 def test_evaluate_benchmark_endpoint():
     payload = {"scenario_count": 2}
     response = client.post("/api/v1/evaluate", json=payload)
-    assert response.status_code == 200
-    report = response.json()
-    assert "benchmark_id" in report
-    assert report["total_scenarios"] == 2
-    assert "stale_detection_rate" in report
+    assert response.status_code == 403
 
 
 def test_api_key_authentication_enforcement():

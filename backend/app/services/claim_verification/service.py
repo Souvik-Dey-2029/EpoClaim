@@ -298,7 +298,7 @@ class ClaimVerificationService:
         # 3. Formulate verdict using P0.5 thresholds
         if judge_unavailable and not (supporting and not contradicting and agg_support >= 0.85):
             verdict = VerificationVerdict.INSUFFICIENT_EVIDENCE
-            confidence = 0.4
+            confidence = 0.0
             explanation = "The AI judge is busy, so this claim was not checked. Retry."
             evidence_ids = [r.evidence_id for r in clean_records[:3]]
             supporting = []
@@ -421,7 +421,7 @@ class ClaimVerificationService:
                 p_expl = f"Conflicting evidence for proposition ({len(prop_sup)} support, {len(prop_contra)} contradict)."
             else:
                 p_verdict = VerificationVerdict.INSUFFICIENT_EVIDENCE
-                p_conf = 0.4
+                p_conf = 0.0
                 p_expl = "Insufficient evidence to corroborate or refute this proposition."
 
             results.append(
