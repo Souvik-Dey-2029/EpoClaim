@@ -201,6 +201,7 @@ class ClaimVerificationService:
 
         # If LLM semantic assessment is available, run batched evaluation for propositions or claim
         llm_scores_map: Dict[Tuple[str, str], Tuple[float, float, float]] = {}
+        props_to_eval: List[StructuredProposition] = []
         if self.semantic_provider and self.semantic_provider.is_available:
             props_to_eval = (
                 claim.propositions
@@ -221,17 +222,24 @@ class ClaimVerificationService:
                 self._evaluate_llm_batch(claim.claim_id, props_to_eval, clean_records)
             )
 
+        primary_prop_id = (
+            props_to_eval[0].proposition_id
+            if len(props_to_eval) == 1
+            else f"prop_{claim.claim_id}"
+        )
+
         # Collect (e_i, c_i, n_i, r_i, q_i) for independent probabilistic aggregation
         evidence_triples: List[Tuple[float, float, float, float, float]] = []
+        pair_scores_by_ev: Dict[str, Tuple[float, float, float]] = {}
 
         for rec in clean_records:
-            # Check LLM score for claim-level pseudo proposition if single, or score pair directly
-            ent, contra, neu = None, None, None
-            pseudo_key = (f"prop_{claim.claim_id}", rec.evidence_id)
-            if pseudo_key in llm_scores_map:
-                ent, contra, neu = llm_scores_map[pseudo_key]
+            # Check LLM score for the sent proposition id if single, or score pair directly
+            lookup_key = (primary_prop_id, rec.evidence_id)
+            if lookup_key in llm_scores_map:
+                ent, contra, neu = llm_scores_map[lookup_key]
             else:
                 ent, contra, neu = self._score_pair(claim, rec, model)
+            pair_scores_by_ev[rec.evidence_id] = (ent, contra, neu)
 
             r_i = getattr(rec, "relevance_score", 0.8) or 0.8
             q_i = getattr(rec, "source_quality", 0.9) or 0.9
@@ -257,7 +265,7 @@ class ClaimVerificationService:
             for cl in clusters:
                 c_triples: List[Tuple[float, float, float, float, float]] = []
                 for m in cl.members:
-                    ent, contra, neu = self._score_pair(claim, m, model)
+                    ent, contra, neu = pair_scores_by_ev.get(m.evidence_id) or self._score_pair(claim, m, model)
                     r_i = getattr(m, "relevance_score", 0.8) or 0.8
                     q_i = getattr(m, "source_quality", 0.9) or 0.9
                     c_triples.append((ent, contra, neu, r_i, q_i))
