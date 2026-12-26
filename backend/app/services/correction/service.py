@@ -40,6 +40,14 @@ from app.services.correction.validator import PropositionCorrectionValidator
 logger = logging.getLogger(__name__)
 
 
+def _clean_snippet(text: str) -> str:
+    """Strip markdown, headings, pipes, and URLs from an evidence snippet."""
+    cleaned = re.sub(r"https?://\S+", "", text or "")
+    cleaned = re.sub(r"[#*_`|]+", " ", cleaned)
+    cleaned = re.sub(r"\s+", " ", cleaned).strip().rstrip(".")
+    return cleaned
+
+
 class AnswerCorrectionService:
     """Produces evidence-grounded corrections without hallucinating unsupported facts."""
 
@@ -329,9 +337,8 @@ class AnswerCorrectionService:
                     if contra_ev:
                         c_num = get_or_create_citation(contra_ev)
                         c_str = f" [{c_num}]"
-                        snippet = re.sub(r"#+\s*", "", contra_ev.citation_text)
-                        snippet = re.sub(r"\s+", " ", snippet).strip().rstrip(".")
-                        corrected_sentences.append(f"Rather than '{display_text}', reliable evidence confirms that {snippet}{c_str}.")
+                        snippet = _clean_snippet(contra_ev.citation_text)
+                        corrected_sentences.append(f'{display_text} — Source says: "{snippet}"{c_str}')
                     else:
                         corrected_sentences.append(f"The statement '{display_text}' is refuted by evidence.")
                     deltas.append(
@@ -358,15 +365,18 @@ class AnswerCorrectionService:
                     )
 
         # Synthesize unresolved propositions cleanly without robotic sentence repetition
-        if len(unverified_propositions) == 1:
-            corrected_sentences.append(f"It remains unverified whether {unverified_propositions[0]} due to insufficient corroborating evidence.")
-        elif len(unverified_propositions) > 1:
-            grouped_items = "; ".join(f"({i+1}) {item}" for i, item in enumerate(unverified_propositions))
-            corrected_sentences.append(f"Due to insufficient corroborating evidence, it remains unverified whether: {grouped_items}.")
+        if not corrected_sentences and unverified_propositions:
+            full_corrected = "We could not verify this."
+        else:
+            if len(unverified_propositions) == 1:
+                corrected_sentences.append(f"It remains unverified whether {unverified_propositions[0]} due to insufficient corroborating evidence.")
+            elif len(unverified_propositions) > 1:
+                grouped_items = "; ".join(f"({i+1}) {item}" for i, item in enumerate(unverified_propositions))
+                corrected_sentences.append(f"Due to insufficient corroborating evidence, it remains unverified whether: {grouped_items}.")
 
-        full_corrected = " ".join(corrected_sentences).strip()
-        if not full_corrected:
-            full_corrected = "No verifiable claims were available to generate a correction."
+            full_corrected = " ".join(corrected_sentences).strip()
+            if not full_corrected:
+                full_corrected = "We could not verify this."
 
         overall_mode = "llm_assisted" if overall_llm_used else "deterministic"
         overall_fb_reason = "; ".join(overall_fallback_reasons) if overall_fallback_reasons else None

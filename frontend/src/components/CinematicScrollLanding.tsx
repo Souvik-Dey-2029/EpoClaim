@@ -53,38 +53,37 @@ function calcStageStyle(
   p: number,
   stageIdx: number,
   thresholds: number[],
-  yOffset = 28,
-  holdRatio = 0.55
+  yOffset = 24,
+  _holdRatio = 0.55
 ) {
   const start = thresholds[stageIdx];
   const end = thresholds[stageIdx + 1];
   const range = end - start;
-  const fadeInEnd = start + range * 0.18;
-  const holdEnd = start + range * (0.18 + holdRatio);
+  const inStart = stageIdx === 0 ? start : start - range * 0.15;
+  const inEnd = start + range * 0.15;
+  const outStart = end - range * 0.15;
+  const outEnd = stageIdx === thresholds.length - 2 ? end : end + range * 0.05;
 
-  if (p < start - 0.005 || p > end + 0.005) {
+  if (p < inStart - 0.005 || p > outEnd + 0.005) {
     return {
       opacity: 0,
-      transform: `translateY(${p < start ? yOffset : -yOffset * 0.5}px)`,
+      transform: `translateY(${p < inStart ? yOffset : -yOffset}px)`,
       pointerEvents: "none" as const,
       visibility: "hidden" as const,
     };
   }
 
-  let opacity = 0;
+  let opacity = 1;
   let ty = 0;
 
-  if (p <= fadeInEnd) {
-    const t = easeInOut((p - start) / (fadeInEnd - start + 1e-9));
+  if (p < inEnd) {
+    const t = easeInOut((p - inStart) / (inEnd - inStart + 1e-9));
     opacity = t;
     ty = yOffset * (1 - t);
-  } else if (p <= holdEnd) {
-    opacity = 1;
-    ty = 0;
-  } else {
-    const t = easeInOut((p - holdEnd) / (end - holdEnd + 1e-9));
+  } else if (p > outStart) {
+    const t = easeInOut((p - outStart) / (outEnd - outStart + 1e-9));
     opacity = 1 - t;
-    ty = -yOffset * 0.4 * t;
+    ty = -yOffset * t;
   }
 
   opacity = Math.max(0, Math.min(1, opacity));
@@ -584,7 +583,7 @@ export function CinematicScrollLanding({
                       <span className="prop-verdict valid">VERIFIED • INVARIANT</span>
                     </div>
                     <p className="prop-claim-text">"OpenAI is an AI research organization headquartered in San Francisco."</p>
-                    <div className="prop-grounding-cite"><span>Validated by Corporate Filing • Interval: [2015 → ∞] • 100% Support</span></div>
+                    <div className="prop-grounding-cite"><span>Validated by Corporate Filing • Interval: [2015 → ∞] • Source Support</span></div>
                   </div>
 
                   <div className="proposition-card card-stale-focus">
@@ -630,7 +629,7 @@ export function CinematicScrollLanding({
                     </div>
                     <blockquote className="leaf-excerpt">"Official announcement: Sam Altman returns as CEO. Mira Murati returns to role as Chief Technology Officer."</blockquote>
                     <div className="leaf-footer">
-                      <div className="leaf-metric"><span className="metric-label">PRIMARY AUTHORITY:</span><span className="metric-value text-emerald">100% Corroboration</span></div>
+                      <div className="leaf-metric"><span className="metric-label">PRIMARY AUTHORITY:</span><span className="metric-value text-emerald">Source Corroboration</span></div>
                     </div>
                   </div>
                 </div>
@@ -684,7 +683,7 @@ export function CinematicScrollLanding({
               <div className="trans-plate plate-post-audit">
                 <div className="plate-tag-bar">
                   <span className="audit-phase-badge verified">GROUNDED VERIFICATION • POST-AUDIT</span>
-                  <span className="audit-delta-flag text-emerald">100% SOURCED RECONCILIATION</span>
+                  <span className="audit-delta-flag text-emerald">Source-Grounded RECONCILIATION</span>
                 </div>
                 <div className="plate-reading-room">
                   <p className="statement-prose authoritative">
@@ -729,10 +728,10 @@ export function CinematicScrollLanding({
               <div className="ecosystem-surfaces-matrix">
                 {[
                   { tag: "GUI WORKBENCH", title: "Answer Analyzer", desc: "Full investigative workbench with proposition graph, timeline playback, and citation reports." },
-                  { tag: "BROWSER EXTENSION", title: "Chrome Extension", desc: "Real-time verification pill directly inside ChatGPT, Claude, and Gemini sessions." },
+                  { tag: "BROWSER EXTENSION", title: "Chrome Extension", desc: "Real-time verification pill directly inside ChatGPT and Gemini sessions." },
                   { tag: "DETERMINISTIC REST API", title: "POST /api/v1/analyze", desc: "Sub-500ms pipeline execution with structured proposition verification and citation JSON." },
-                  { tag: "TYPESCRIPT SDK", title: "npm i @epoclaim/sdk", desc: "Typed client for Next.js, Node.js, and web application frontends with streaming verification." },
-                  { tag: "PYTHON SDK", title: "pip install epoclaim", desc: "Native LangChain, LlamaIndex, and AutoGen tools for enterprise agent pipelines." },
+                  { tag: "TYPESCRIPT SDK", title: "SDKs in the repository (not yet published)", desc: "Typed client for Next.js, Node.js, and web application frontends with streaming verification." },
+                  { tag: "PYTHON SDK", title: "SDKs in the repository (not yet published)", desc: "Native LangChain, LlamaIndex, and AutoGen tools for enterprise agent pipelines." },
                 ].map((tp) => (
                   <div className="integration-touchpoint" key={tp.tag}>
                     <span className="touchpoint-tag">{tp.tag}</span>
@@ -792,7 +791,7 @@ for claim in report.claims:
     print(f"[{claim.verdict}] {claim.text}")
     print(f"  Validity Interval: {claim.validity_interval}")`}
                     {activeCodeTab === "curl" && `# 01: Execute deterministic REST verification
-curl -X POST "http://localhost:8000/api/v1/analyze" \\
+curl -X POST "${window.location.origin}/api/v1/analyze" \\
   -H "Content-Type: application/json" \\
   -d '{
     "prompt": "Who is the CEO of OpenAI?",
@@ -886,7 +885,7 @@ curl -X POST "http://localhost:8000/api/v1/analyze" \\
 
               <div className="footer-bottom-bar">
                 <span className="footer-copy mono-label">© {new Date().getFullYear()} EPOCLAIM. ALL RIGHTS RESERVED.</span>
-                <span className="footer-coords mono-label">LATENCY &lt; 500MS • DETERMINISTIC • ZERO HALLUCINATION TOLERANCE</span>
+                <span className="footer-coords mono-label">LATENCY &lt; 500MS • DETERMINISTIC • EVIDENCE-GROUNDED VERIFICATION</span>
               </div>
             </footer>
           </div>

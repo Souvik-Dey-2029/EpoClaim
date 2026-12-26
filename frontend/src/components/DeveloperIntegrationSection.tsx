@@ -7,7 +7,7 @@ interface DeveloperIntegrationSectionProps {
 }
 
 const SNIPPETS = {
-  curl: `curl -X POST "http://localhost:8000/api/v1/analyze" \\
+  curl: `curl -X POST "${window.location.origin}/api/v1/analyze" \\
   -H "Content-Type: application/json" \\
   -d '{
     "prompt": "Who is the CEO of OpenAI?",
@@ -16,7 +16,7 @@ const SNIPPETS = {
   }'`,
   typescript: `import { EpoClaimClient } from "@epoclaim/sdk";
 
-const client = new EpoClaimClient({ baseUrl: "http://localhost:8000" });
+const client = new EpoClaimClient({ baseUrl: "${window.location.origin}" });
 
 const report = await client.analyze({
   responseText: "Python 3.11 is the latest stable release of Python.",
@@ -27,7 +27,7 @@ console.log("Verdict:", report.overall_assessment);
 console.log("Stale claims detected:", report.outdated_claims);`,
   python: `from epoclaim import EpoClaimClient
 
-client = EpoClaimClient(base_url="http://localhost:8000")
+client = EpoClaimClient(base_url="${window.location.origin}")
 
 report = client.analyze(
     response_text="OpenAI's interim CEO is Mira Murati.",

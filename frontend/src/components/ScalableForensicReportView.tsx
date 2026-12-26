@@ -424,7 +424,7 @@ export function ScalableForensicReportView({
             <div className="folio-right font-mono">
               <span className="folio-time">ANCHOR: {timestamp}</span>
               <span className="folio-engine-badge">
-                {report.execution_metadata?.engine || "Bifrost-v2.1"}
+                {report.execution_metadata?.engine || "LLM Judge"}
               </span>
             </div>
           </div>
@@ -1089,7 +1089,7 @@ export function ScalableForensicReportView({
               {!isAuditTrailOpen && (
                 <div className="audit-collapsed-summary font-mono">
                   <span>ID: {report.report_id.slice(0, 16)}</span>
-                  <span>• Mode: {report.execution_metadata?.engine || "Bifrost-v2.1"}</span>
+                  <span>• Mode: {report.execution_metadata?.engine || "LLM Judge"}</span>
                   <span>• Claims: {report.total_claims}</span>
                 </div>
               )}
@@ -1117,7 +1117,7 @@ export function ScalableForensicReportView({
                     </div>
                     <div className="kv-row">
                       <span className="kv-k">Engine Mode:</span>
-                      <span className="kv-v">{report.execution_metadata?.engine || "Bifrost-v2.1"}</span>
+                      <span className="kv-v">{report.execution_metadata?.engine || "LLM Judge"}</span>
                     </div>
                     <div className="kv-row">
                       <span className="kv-k">Total Claims:</span>

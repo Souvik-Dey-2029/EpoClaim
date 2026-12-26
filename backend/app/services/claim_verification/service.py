@@ -16,6 +16,7 @@ from app.core.config import settings
 from app.services.claim_verification.semantic_matcher import GeneralSemanticVerifier
 from app.services.claim_verification.scoring import (
     deduplicate_evidence_records,
+    keep_strongest_per_domain,
     calculate_evidence_weights,
     aggregate_evidence_scores,
     aggregate_cluster_evidence_scores,
@@ -90,12 +91,13 @@ class ClaimVerificationService:
         claim_id: str,
         propositions: List[StructuredProposition],
         evidence_records: List[EvidenceRecord],
-    ) -> Dict[Tuple[str, str], Tuple[float, float, float]]:
-        """Query semantic_provider with bounded batches and return (p_id, ev_id) -> (e, c, n) map."""
+    ) -> Tuple[Dict[Tuple[str, str], Tuple[float, float, float]], bool, set]:
+        """Query semantic_provider with a single bounded batch (<=6 evidence items) and return ((p_id, ev_id) -> (e, c, n), judge_unavailable, prior_ids)."""
         if not self.semantic_provider or not self.semantic_provider.is_available:
-            return {}
+            return {}, True, set()
 
-        batch_size = max(1, settings.bifrost_max_batch_evidence)
+        max_ev = min(6, max(1, settings.bifrost_max_batch_evidence))
+        ev_chunk = evidence_records[:max_ev]
         prop_items = [
             BatchPropositionItem(
                 proposition_id=p.proposition_id,
@@ -112,38 +114,41 @@ class ClaimVerificationService:
 
         results_map: Dict[Tuple[str, str], Tuple[float, float, float]] = {}
 
-        # Chunk evidence items into bounded batches
-        for i in range(0, len(evidence_records), batch_size):
-            ev_chunk = evidence_records[i : i + batch_size]
-            ev_items = [
-                BatchEvidenceItem(
-                    evidence_id=e.evidence_id,
-                    source_title=e.source_title,
-                    source_url=e.source_url,
-                    source_snippet=e.citation_text,
-                    published_date=e.publication_date.isoformat() if e.publication_date else None,
-                )
-                for e in ev_chunk
-            ]
-
-            req = BatchAssessmentRequest(
-                claim_id=claim_id,
-                propositions=prop_items,
-                evidence_items=ev_items,
+        ev_items = [
+            BatchEvidenceItem(
+                evidence_id=e.evidence_id,
+                source_title=e.source_title,
+                source_url=e.source_url,
+                source_snippet=(e.verification_context or e.citation_text or "")[:700],
+                published_date=e.publication_date.isoformat() if e.publication_date else None,
             )
+            for e in ev_chunk
+        ]
 
-            try:
-                resp: BatchAssessmentResponse = await self.semantic_provider.batch_assess_evidence(req)
-                for ass in resp.assessments:
-                    scores = self._map_llm_relation_to_scores(ass.relation, ass.confidence)
-                    results_map[(ass.proposition_id, ass.evidence_id)] = scores
-            except Exception as exc:
-                logger.warning(
-                    f"LLM batch assessment failed for chunk {i // batch_size + 1}: {exc}; "
-                    "falling back to deterministic evaluation."
-                )
+        req = BatchAssessmentRequest(
+            claim_id=claim_id,
+            propositions=prop_items,
+            evidence_items=ev_items,
+        )
 
-        return results_map
+        try:
+            resp: BatchAssessmentResponse = await self.semantic_provider.batch_assess_evidence(req)
+            for ass in resp.assessments:
+                scores = self._map_llm_relation_to_scores(ass.relation, ass.confidence)
+                results_map[(ass.proposition_id, ass.evidence_id)] = scores
+            prior = {
+                a.evidence_id
+                for a in resp.assessments
+                if getattr(a, "claim_was_true_before", False)
+                and str(getattr(a.relation, "value", a.relation)) == "CONTRADICTS"
+            }
+            return results_map, False, prior
+        except Exception as exc:
+            logger.warning(
+                f"LLM batch assessment failed for claim {claim_id}: {exc}; "
+                "returning judge_unavailable."
+            )
+            return {}, True, set()
 
     def _get_model(self):
         if not settings.enable_hf_models:
@@ -201,6 +206,9 @@ class ClaimVerificationService:
 
         # If LLM semantic assessment is available, run batched evaluation for propositions or claim
         llm_scores_map: Dict[Tuple[str, str], Tuple[float, float, float]] = {}
+        props_to_eval: List[StructuredProposition] = []
+        judge_unavailable = True
+        prior_ids: set = set()
         if self.semantic_provider and self.semantic_provider.is_available:
             props_to_eval = (
                 claim.propositions
@@ -217,21 +225,31 @@ class ClaimVerificationService:
                     )
                 ]
             )
-            llm_scores_map = self._run_async_safely(
+            llm_scores_map, judge_unavailable, prior_ids = self._run_async_safely(
                 self._evaluate_llm_batch(claim.claim_id, props_to_eval, clean_records)
             )
 
+        primary_prop_id = (
+            props_to_eval[0].proposition_id
+            if len(props_to_eval) == 1
+            else f"prop_{claim.claim_id}"
+        )
+
         # Collect (e_i, c_i, n_i, r_i, q_i) for independent probabilistic aggregation
         evidence_triples: List[Tuple[float, float, float, float, float]] = []
+        pair_scores_by_ev: Dict[str, Tuple[float, float, float]] = {}
 
         for rec in clean_records:
-            # Check LLM score for claim-level pseudo proposition if single, or score pair directly
-            ent, contra, neu = None, None, None
-            pseudo_key = (f"prop_{claim.claim_id}", rec.evidence_id)
-            if pseudo_key in llm_scores_map:
-                ent, contra, neu = llm_scores_map[pseudo_key]
+            # Check LLM score for the sent proposition id if single, or score pair directly
+            lookup_key = (primary_prop_id, rec.evidence_id)
+            if lookup_key in llm_scores_map:
+                ent, contra, neu = llm_scores_map[lookup_key]
+            elif not judge_unavailable:
+                # The judge ran but gave no usable answer for this pair: never guess.
+                ent, contra, neu = 0.0, 0.0, 1.0
             else:
                 ent, contra, neu = self._score_pair(claim, rec, model)
+            pair_scores_by_ev[rec.evidence_id] = (ent, contra, neu)
 
             r_i = getattr(rec, "relevance_score", 0.8) or 0.8
             q_i = getattr(rec, "source_quality", 0.9) or 0.9
@@ -243,7 +261,19 @@ class ClaimVerificationService:
             elif contra >= settings.contradiction_threshold and contra > ent:
                 contradicting.append(rec)
 
-        # 2. Compute aggregate heuristic support (S) and contradiction (C) scores
+        # 2. Keep only the strongest item per registrable domain, then compute aggregate S and C
+        domain_records = keep_strongest_per_domain(clean_records, pair_scores_by_ev)
+        domain_triples = [
+            (
+                pair_scores_by_ev[r.evidence_id][0],
+                pair_scores_by_ev[r.evidence_id][1],
+                pair_scores_by_ev[r.evidence_id][2],
+                getattr(r, "relevance_score", 0.8) or 0.8,
+                getattr(r, "source_quality", 0.9) or 0.9,
+            )
+            for r in domain_records
+        ]
+
         use_cluster_scoring = (
             enable_correlation_discounting
             if enable_correlation_discounting is not None
@@ -251,59 +281,55 @@ class ClaimVerificationService:
         )
 
         if use_cluster_scoring:
-            # Group evidence by cluster and compute capped scores
-            _, clusters = cluster_evidence_records(clean_records)
+            _, clusters = cluster_evidence_records(domain_records)
             cluster_triples: List[List[Tuple[float, float, float, float, float]]] = []
             for cl in clusters:
                 c_triples: List[Tuple[float, float, float, float, float]] = []
                 for m in cl.members:
-                    ent, contra, neu = self._score_pair(claim, m, model)
+                    ent, contra, neu = pair_scores_by_ev.get(m.evidence_id, (0.0, 0.0, 1.0))
                     r_i = getattr(m, "relevance_score", 0.8) or 0.8
                     q_i = getattr(m, "source_quality", 0.9) or 0.9
                     c_triples.append((ent, contra, neu, r_i, q_i))
                 cluster_triples.append(c_triples)
             agg_support, agg_contra = aggregate_cluster_evidence_scores(cluster_triples)
         else:
-            agg_support, agg_contra = aggregate_evidence_scores(evidence_triples)
+            agg_support, agg_contra = aggregate_evidence_scores(domain_triples)
 
-        # 3. Formulate verdict
-        if supporting and not contradicting:
+        # 3. Formulate verdict using P0.5 thresholds
+        if judge_unavailable and not (supporting and not contradicting and agg_support >= 0.85):
+            verdict = VerificationVerdict.INSUFFICIENT_EVIDENCE
+            confidence = 0.4
+            explanation = "judge_unavailable: LLM judge is unavailable; cannot verify decisively."
+            evidence_ids = [r.evidence_id for r in clean_records[:3]]
+            supporting = []
+            contradicting = []
+        elif max(agg_support, agg_contra) < 0.45:
+            verdict = VerificationVerdict.INSUFFICIENT_EVIDENCE
+            confidence = round(max(agg_support, agg_contra, 0.3), 2)
+            explanation = "Retrieved evidence is insufficient to establish or refute this claim."
+            evidence_ids = [r.evidence_id for r in clean_records[:3]]
+        elif agg_support - agg_contra >= 0.20:
             verdict = VerificationVerdict.SUPPORTED
             confidence = agg_support
             explanation = f"Claim is verified and supported by {len(supporting)} authoritative source(s)."
             evidence_ids = [r.evidence_id for r in supporting]
-
-        elif contradicting and not supporting:
+        elif agg_contra - agg_support >= 0.20:
             verdict = VerificationVerdict.CONTRADICTED
             confidence = agg_contra
             explanation = f"Claim is directly contradicted by {len(contradicting)} source(s)."
             evidence_ids = [r.evidence_id for r in contradicting]
-
-        elif supporting and contradicting:
-            # Conflicting evidence exists; freshness stage will evaluate chronological supersedence
-            verdict = VerificationVerdict.CONTRADICTED
+        else:
+            verdict = VerificationVerdict.CONFLICTING
             confidence = max(agg_contra, agg_support)
             explanation = (
-                f"Conflicting evidence detected: supported by {len(supporting)} source(s) "
-                f"but contradicted by {len(contradicting)} source(s)."
+                f"Sources disagree: supported by {len(supporting)} source(s) "
+                f"and contradicted by {len(contradicting)} source(s)."
             )
             evidence_ids = [r.evidence_id for r in supporting + contradicting]
 
-        else:
-            # If evidence mentions the entity but neither supports nor contradicts
-            if clean_records:
-                 verdict = VerificationVerdict.INSUFFICIENT_EVIDENCE
-                 confidence = round(max(agg_support, agg_contra, 0.3), 2)
-                 explanation = "Retrieved evidence is relevant but inconclusive for this specific claim."
-                 evidence_ids = [r.evidence_id for r in clean_records[:3]]
-            else:
-                verdict = VerificationVerdict.INSUFFICIENT_EVIDENCE
-                confidence = 0.4
-                explanation = "No relevant evidence was found to corroborate or refute this claim."
-                evidence_ids = []
-
         result = VerificationResult(
             claim_id=claim.claim_id,
+            was_true_before=verdict == VerificationVerdict.CONTRADICTED and bool(prior_ids),
             verdict=verdict,
             entailment_score=round(agg_support, 4),
             contradiction_score=round(agg_contra, 4),

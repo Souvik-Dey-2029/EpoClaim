@@ -763,7 +763,7 @@ report = client.verify(
 for claim in report.claims:
     print(f"[{claim.verdict}] {claim.text} (Interval: {claim.validity_interval})")`}
                         {activeCodeTab === "curl" &&
-                          `curl -X POST "http://localhost:8000/api/v1/analyze" \\
+                          `curl -X POST "${window.location.origin}/api/v1/analyze" \\
   -H "Content-Type: application/json" \\
   -d '{
     "prompt": "Who is the CEO of OpenAI?",
@@ -908,7 +908,7 @@ for claim in report.claims:
                     &copy; {new Date().getFullYear()} EPOCLAIM. ALL RIGHTS RESERVED.
                   </span>
                   <span className="footer-coords mono-label">
-                    LATENCY &lt; 500MS &bull; DETERMINISTIC &bull; ZERO HALLUCINATION TOLERANCE
+                    LATENCY &lt; 500MS &bull; DETERMINISTIC &bull; EVIDENCE-GROUNDED VERIFICATION
                   </span>
                 </div>
               </footer>

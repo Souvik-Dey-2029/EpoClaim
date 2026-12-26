@@ -115,7 +115,7 @@ export function LandingHeader({
           ) : engineOnline ? (
             <div
               className="landing-tavily-pill fallback"
-              title="Dense local corpus active (live search unconfigured)"
+              title="Demo evidence (live search unconfigured)"
             >
               <span className="mono-label">DENSE CORPUS ACTIVE</span>
             </div>

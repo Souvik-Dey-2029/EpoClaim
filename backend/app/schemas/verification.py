@@ -36,6 +36,7 @@ class VerificationResult(BaseModel):
     """Factual entailment and stance assessment result for a claim."""
     claim_id: str = Field(..., description="ID of the verified claim")
     verdict: VerificationVerdict = Field(..., description="Normalized categorical outcome")
+    was_true_before: bool = Field(default=False, description="Judge says the claim used to be true")
     entailment_score: float = Field(
         default=0.0, ge=0.0, le=1.0,
         description="NLI probability that evidence entails the claim"
