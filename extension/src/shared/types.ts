@@ -241,7 +241,7 @@ export const DEFAULT_SETTINGS: ExtensionSettings = {
   backendUrl: DEFAULT_BACKEND_URL,
   apiKey: "",
   enableLiveSearch: true,
-  autoVerifyOnComplete: true,
+  autoVerifyOnComplete: false,
   highlightInPage: true,
   debounceMs: 900,
 };
