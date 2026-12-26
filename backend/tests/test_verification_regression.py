@@ -29,6 +29,7 @@ from app.schemas.verification import VerificationVerdict
 from app.schemas.freshness import FreshnessStatus
 from app.schemas.structured_claim import StructuredClaim
 from app.services.pipeline import EpoClaimPipeline
+from tests.mock_judge import DeterministicMockJudge
 from app.services.claim_verification.semantic_matcher import GeneralSemanticVerifier
 from app.services.claim_verification.scoring import (
     deduplicate_evidence_records,
@@ -47,7 +48,7 @@ from app.services.evidence_retrieval.segmentation import (
 
 @pytest.fixture
 def pipeline():
-    return EpoClaimPipeline()
+    return EpoClaimPipeline(semantic_provider=DeterministicMockJudge())
 
 
 @pytest.fixture

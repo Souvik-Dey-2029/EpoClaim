@@ -520,7 +520,11 @@ def test_transitive_clustering_prevention():
 
 
 # 22. Existing local evidence workflow still works
-def test_local_evidence_workflow_preserved():
+def test_local_evidence_workflow_preserved(monkeypatch):
+    from app.api.v1 import endpoints
+    from app.services.pipeline import EpoClaimPipeline
+    from tests.mock_judge import DeterministicMockJudge
+    monkeypatch.setattr(endpoints, "pipeline", EpoClaimPipeline(semantic_provider=DeterministicMockJudge()))
     async def _run():
         pipeline = EpoClaimPipeline()
         req = AnalyzeRequest(
@@ -539,7 +543,11 @@ def test_local_evidence_workflow_preserved():
 
 
 # 23. Existing /api/v1/analyze API contract remains compatible
-def test_analyze_contract_compatibility():
+def test_analyze_contract_compatibility(monkeypatch):
+    from app.api.v1 import endpoints
+    from app.services.pipeline import EpoClaimPipeline
+    from tests.mock_judge import DeterministicMockJudge
+    monkeypatch.setattr(endpoints, "pipeline", EpoClaimPipeline(semantic_provider=DeterministicMockJudge()))
     async def _run():
         pipeline = EpoClaimPipeline()
         req = AnalyzeRequest(
