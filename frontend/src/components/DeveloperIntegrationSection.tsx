@@ -6,48 +6,23 @@ interface DeveloperIntegrationSectionProps {
   onLaunchAnalyzer: () => void;
 }
 
-const SNIPPETS = {
-  curl: `curl -X POST "${window.location.origin}/api/v1/analyze" \\
+const CURL_SNIPPET = `curl -X POST "${window.location.origin}/api/v1/analyze" \\
   -H "Content-Type: application/json" \\
   -d '{
     "prompt": "Who is the CEO of OpenAI?",
     "response_text": "OpenAI is based in San Francisco, and its interim CEO is Mira Murati.",
     "enable_live_search": true
-  }'`,
-  typescript: `import { EpoClaimClient } from "@epoclaim/sdk";
-
-const client = new EpoClaimClient({ baseUrl: "${window.location.origin}" });
-
-const report = await client.analyze({
-  responseText: "Python 3.11 is the latest stable release of Python.",
-  enableLiveSearch: true,
-});
-
-console.log("Verdict:", report.overall_assessment);
-console.log("Stale claims detected:", report.outdated_claims);`,
-  python: `from epoclaim import EpoClaimClient
-
-client = EpoClaimClient(base_url="${window.location.origin}")
-
-report = client.analyze(
-    response_text="OpenAI's interim CEO is Mira Murati.",
-    enable_live_search=True
-)
-
-if report.outdated_claims > 0:
-    print(f"Corrected Answer: {report.corrected_response}")`,
-};
+  }'`;
 
 export function DeveloperIntegrationSection({
   onNavigateDevelopers,
   onOpenExtensionModal,
   onLaunchAnalyzer,
 }: DeveloperIntegrationSectionProps) {
-  const [selectedLang, setSelectedLang] = useState<"curl" | "typescript" | "python">("curl");
   const [copied, setCopied] = useState(false);
 
   const handleCopy = () => {
-    navigator.clipboard.writeText(SNIPPETS[selectedLang]);
+    navigator.clipboard.writeText(CURL_SNIPPET);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -119,34 +94,8 @@ export function DeveloperIntegrationSection({
         {/* Code Specimen Card */}
         <div className="dev-snippet-card">
           <div className="snippet-top-bar">
-            <div className="snippet-lang-tabs" role="tablist">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={selectedLang === "curl"}
-                className={`lang-tab-btn font-mono ${selectedLang === "curl" ? "active" : ""}`}
-                onClick={() => setSelectedLang("curl")}
-              >
-                cURL
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={selectedLang === "typescript"}
-                className={`lang-tab-btn font-mono ${selectedLang === "typescript" ? "active" : ""}`}
-                onClick={() => setSelectedLang("typescript")}
-              >
-                TypeScript
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={selectedLang === "python"}
-                className={`lang-tab-btn font-mono ${selectedLang === "python" ? "active" : ""}`}
-                onClick={() => setSelectedLang("python")}
-              >
-                Python
-              </button>
+            <div className="snippet-lang-tabs">
+              <span className="lang-tab-btn font-mono active">cURL (REST API)</span>
             </div>
 
             <button
@@ -160,7 +109,7 @@ export function DeveloperIntegrationSection({
           </div>
 
           <pre className="snippet-pre font-mono">
-            <code>{SNIPPETS[selectedLang]}</code>
+            <code>{CURL_SNIPPET}</code>
           </pre>
 
           <div className="snippet-footer-row">

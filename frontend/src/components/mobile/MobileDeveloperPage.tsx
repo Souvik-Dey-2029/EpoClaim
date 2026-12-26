@@ -1,43 +1,19 @@
 import { useState } from "react";
 
 export function MobileDeveloperPage() {
-  const [tab, setTab] = useState<"ts" | "py" | "curl">("ts");
   const [copied, setCopied] = useState(false);
 
-  const snippets = {
-    ts: `import { EpoClaimClient } from "@epoclaim/sdk";
-
-const client = new EpoClaimClient({
-  baseUrl: "https://epoclaim.onrender.com",
-});
-
-const report = await client.verify({
-  prompt: "Who is the CEO of OpenAI?",
-  responseText: "Its interim CEO is Mira Murati.",
-  enableLiveSearch: true,
-});`,
-    py: `from epoclaim import EpoClaimClient
-
-client = EpoClaimClient(
-    base_url="https://epoclaim.onrender.com"
-)
-report = client.verify(
-    prompt="Who is the CEO of OpenAI?",
-    response_text="Its interim CEO is Mira Murati.",
-    enable_live_search=True,
-)`,
-    curl: `curl -X POST "https://epoclaim.onrender.com/api/v1/analyze" \\
+  const curlSnippet = `curl -X POST "${typeof window !== "undefined" ? window.location.origin : "https://epoclaim.onrender.com"}/api/v1/analyze" \\
   -H "Content-Type: application/json" \\
   -d '{
     "prompt": "Who is the CEO of OpenAI?",
     "response_text": "Its interim CEO is Mira Murati.",
     "enable_live_search": true
-  }'`,
-  };
+  }'`;
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(snippets[tab]);
+      await navigator.clipboard.writeText(curlSnippet);
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch {
@@ -66,30 +42,10 @@ report = client.verify(
         </div>
       </div>
 
-      {/* SDK Quickstart Card */}
+      {/* REST API Quickstart Card */}
       <div style={{ background: "rgba(10, 32, 22, 0.9)", border: "1px solid rgba(240, 229, 206, 0.16)", borderRadius: "12px", overflow: "hidden" }}>
-        <div style={{ display: "flex", borderBottom: "1px solid rgba(240, 229, 206, 0.12)" }}>
-          {(["ts", "py", "curl"] as const).map((t) => (
-            <button
-              key={t}
-              type="button"
-              onClick={() => setTab(t)}
-              style={{
-                flex: 1,
-                padding: "0.65rem 0.5rem",
-                background: tab === t ? "rgba(52, 211, 153, 0.14)" : "transparent",
-                border: "none",
-                borderBottom: tab === t ? "2px solid #34D399" : "2px solid transparent",
-                color: tab === t ? "#34D399" : "#D6C7A9",
-                fontFamily: "var(--font-mono)",
-                fontSize: "0.74rem",
-                fontWeight: 600,
-                cursor: "pointer",
-              }}
-            >
-              {t === "ts" ? "TypeScript" : t === "py" ? "Python" : "cURL"}
-            </button>
-          ))}
+        <div style={{ padding: "0.55rem 0.85rem", borderBottom: "1px solid rgba(240, 229, 206, 0.12)", fontFamily: "var(--font-mono)", fontSize: "0.74rem", fontWeight: 600, color: "#34D399" }}>
+          cURL (REST API)
         </div>
 
         <pre
@@ -104,7 +60,7 @@ report = client.verify(
             background: "rgba(4, 18, 12, 0.7)",
           }}
         >
-          <code>{snippets[tab]}</code>
+          <code>{curlSnippet}</code>
         </pre>
 
         <div style={{ padding: "0.65rem 0.85rem", display: "flex", justifyContent: "flex-end", borderTop: "1px solid rgba(240, 229, 206, 0.1)" }}>

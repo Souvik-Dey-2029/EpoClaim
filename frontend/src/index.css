@@ -11102,7 +11102,8 @@ html, body {
   max-width: 1540px;
   height: auto;
   min-height: 60vh;
-  max-height: 90vh;
+  max-height: calc(100vh - 1rem);
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -11110,7 +11111,28 @@ html, body {
   position: relative;
   z-index: 10;
   background: transparent;
-  padding: 1.5rem 2rem;
+  padding: 5.25rem 2rem 1.5rem;
+}
+
+@media (max-height: 750px) {
+  .stage-content-wrap {
+    padding: 4.75rem 1.75rem 1rem;
+    min-height: auto;
+  }
+  .editorial-huge-title,
+  .hero-display-headline {
+    font-size: clamp(1.85rem, 3.6vw, 2.85rem) !important;
+    line-height: 1.06 !important;
+  }
+  .stage-center-spacer {
+    min-height: 0.75rem !important;
+  }
+  .stage-hero-deck {
+    gap: 0.75rem !important;
+  }
+  .scroll-prompt-badge {
+    margin-top: 0.5rem;
+  }
 }
 
 /* Eyebrow metadata band */

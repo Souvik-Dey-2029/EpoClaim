@@ -73,6 +73,17 @@ export function App() {
   const [report, setReport] = useState<FinalReport | null>(null);
   const [selectedClaim, setSelectedClaim] = useState<ClaimAnalysisDetail | null>(null);
 
+  const handleResponseTextChange = (nextText: string) => {
+    setResponseText(nextText);
+    const isPresetResponse = PRESET_SCENARIOS.some((p) => p.response === nextText);
+    if (!isPresetResponse) {
+      if (PRESET_SCENARIOS.some((p) => p.context === contextDocs)) {
+        setContextDocs("");
+      }
+      setEnableLiveSearch(true);
+    }
+  };
+
   // Benchmark state
   const [benchmarking, setBenchmarking] = useState(false);
   const [benchmarkResult, setBenchmarkResult] = useState<BenchmarkReport | null>(null);
@@ -318,7 +329,7 @@ export function App() {
                 prompt={prompt}
                 setPrompt={setPrompt}
                 responseText={responseText}
-                setResponseText={setResponseText}
+                setResponseText={handleResponseTextChange}
                 contextDocs={contextDocs}
                 setContextDocs={setContextDocs}
                 enableLiveSearch={enableLiveSearch}
@@ -337,7 +348,7 @@ export function App() {
                 prompt={prompt}
                 setPrompt={setPrompt}
                 responseText={responseText}
-                setResponseText={setResponseText}
+                setResponseText={handleResponseTextChange}
                 contextDocs={contextDocs}
                 setContextDocs={setContextDocs}
                 enableLiveSearch={enableLiveSearch}

@@ -268,7 +268,7 @@ export function EvidenceVisualizer({ claim, allEvaluatedEvidence }: EvidenceVisu
               EVIDENCE RELEVANCE &amp; QUALITY RANKING
             </span>
             <span className="font-mono text-[11px] text-stone-400">
-              Dense + Lexical Reciprocal Rank Fusion ($k=60$)
+              Dense + Lexical Reciprocal Rank Fusion (RRF)
             </span>
           </div>
 

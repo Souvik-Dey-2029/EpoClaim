@@ -53,16 +53,17 @@ function calcStageStyle(
   p: number,
   stageIdx: number,
   thresholds: number[],
-  yOffset = 24,
+  yOffset = 20,
   _holdRatio = 0.55
 ) {
   const start = thresholds[stageIdx];
   const end = thresholds[stageIdx + 1];
   const range = end - start;
-  const inStart = stageIdx === 0 ? start : start - range * 0.15;
-  const inEnd = start + range * 0.15;
-  const outStart = end - range * 0.15;
-  const outEnd = stageIdx === thresholds.length - 2 ? end : end + range * 0.05;
+  const overlap = range * 0.08;
+  const inStart = stageIdx === 0 ? start : start - overlap;
+  const inEnd = stageIdx === 0 ? start : start + overlap;
+  const outStart = stageIdx === thresholds.length - 2 ? end : end - overlap;
+  const outEnd = stageIdx === thresholds.length - 2 ? end : end + overlap;
 
   if (p < inStart - 0.005 || p > outEnd + 0.005) {
     return {
@@ -76,11 +77,11 @@ function calcStageStyle(
   let opacity = 1;
   let ty = 0;
 
-  if (p < inEnd) {
+  if (p < inEnd && stageIdx > 0) {
     const t = easeInOut((p - inStart) / (inEnd - inStart + 1e-9));
     opacity = t;
     ty = yOffset * (1 - t);
-  } else if (p > outStart) {
+  } else if (p > outStart && stageIdx < thresholds.length - 2) {
     const t = easeInOut((p - outStart) / (outEnd - outStart + 1e-9));
     opacity = 1 - t;
     ty = -yOffset * t;
@@ -100,13 +101,12 @@ export function CinematicScrollLanding({
   onNavigateBenchmark,
   onNavigateDevelopers = () => {},
   onOpenExtensionInstall,
-  benchmarkResult,
+  benchmarkResult: _benchmarkResult,
 }: CinematicScrollLandingProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [isReducedMotion, setIsReducedMotion] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
-  const [activeCodeTab, setActiveCodeTab] = useState<"ts" | "py" | "curl">("ts");
   const [activePipelineStep, setActivePipelineStep] = useState(0);
   const [cinemaRevealed, setCinemaRevealed] = useState(false);
 
@@ -720,7 +720,7 @@ export function CinematicScrollLanding({
             <div className="stage-header-block">
               <h2 className="editorial-huge-title">VERIFY WHERE <span className="title-emerald">AI HAPPENS.</span></h2>
               <p className="editorial-lead-para">
-                Embed temporal verification directly into your agent loops, browser sessions, or production inference pipelines with sub-500ms deterministic execution.
+                Embed temporal verification directly into your agent loops, browser sessions, or production inference pipelines with deterministic REST execution.
               </p>
             </div>
 
@@ -729,7 +729,7 @@ export function CinematicScrollLanding({
                 {[
                   { tag: "GUI WORKBENCH", title: "Answer Analyzer", desc: "Full investigative workbench with proposition graph, timeline playback, and citation reports." },
                   { tag: "BROWSER EXTENSION", title: "Chrome Extension", desc: "Real-time verification pill directly inside ChatGPT and Gemini sessions." },
-                  { tag: "DETERMINISTIC REST API", title: "POST /api/v1/analyze", desc: "Sub-500ms pipeline execution with structured proposition verification and citation JSON." },
+                  { tag: "DETERMINISTIC REST API", title: "POST /api/v1/analyze", desc: "Deterministic pipeline execution with structured proposition verification and citation JSON." },
                   { tag: "TYPESCRIPT SDK", title: "SDKs in the repository (not yet published)", desc: "Typed client for Next.js, Node.js, and web application frontends with streaming verification." },
                   { tag: "PYTHON SDK", title: "SDKs in the repository (not yet published)", desc: "Native LangChain, LlamaIndex, and AutoGen tools for enterprise agent pipelines." },
                 ].map((tp) => (
@@ -747,50 +747,13 @@ export function CinematicScrollLanding({
                     <span className="dot red" /><span className="dot amber" /><span className="dot green" />
                   </div>
                   <div className="terminal-tabs">
-                    <button type="button" className={`terminal-tab ${activeCodeTab === "ts" ? "tab-active" : ""}`} onClick={() => setActiveCodeTab("ts")}>TypeScript SDK</button>
-                    <button type="button" className={`terminal-tab ${activeCodeTab === "py" ? "tab-active" : ""}`} onClick={() => setActiveCodeTab("py")}>Python SDK</button>
-                    <button type="button" className={`terminal-tab ${activeCodeTab === "curl" ? "tab-active" : ""}`} onClick={() => setActiveCodeTab("curl")}>cURL / REST</button>
+                    <span className="terminal-tab tab-active">cURL / REST</span>
                   </div>
                 </div>
 
                 <div className="terminal-code-body">
                   <pre className="code-editor-pre"><code>
-                    {activeCodeTab === "ts" && `// 01: Import the TypeScript SDK
-import { EpoClaimClient } from "@epoclaim/sdk";
-
-// 02: Initialize client with production credentials
-const epoclaim = new EpoClaimClient({
-  apiKey: process.env.EPOCLAIM_API_KEY
-});
-
-// 03: Execute temporal verification audit
-const report = await epoclaim.verify({
-  prompt: "Who is the CEO of OpenAI?",
-  responseText: "Its interim CEO is Mira Murati.",
-  enableLiveSearch: true,
-});
-
-// 04: Inspect verdict & grounded correction
-console.log(report.parent_verdict);       // "STALE"
-console.log(report.grounded_correction);  // Sourced revision with [1] citation`}
-                    {activeCodeTab === "py" && `# 01: Import the Python SDK
-from epoclaim import EpoClaimClient
-
-# 02: Initialize verification client
-client = EpoClaimClient()
-
-# 03: Execute dual-clock claim audit
-report = client.verify(
-    prompt="Who is the CEO of OpenAI?",
-    response_text="Its interim CEO is Mira Murati.",
-    enable_live_search=True
-)
-
-# 04: Iterate atomic propositions
-for claim in report.claims:
-    print(f"[{claim.verdict}] {claim.text}")
-    print(f"  Validity Interval: {claim.validity_interval}")`}
-                    {activeCodeTab === "curl" && `# 01: Execute deterministic REST verification
+                    {`# 01: Execute deterministic REST verification
 curl -X POST "${window.location.origin}/api/v1/analyze" \\
   -H "Content-Type: application/json" \\
   -d '{
@@ -802,7 +765,7 @@ curl -X POST "${window.location.origin}/api/v1/analyze" \\
                 </div>
 
                 <div className="terminal-footer-bar">
-                  <span className="terminal-latency-tag">REST • SUB-500MS DETERMINISTIC LATENCY</span>
+                  <span className="terminal-latency-tag">REST • DETERMINISTIC JSON API</span>
                   <button type="button" className="terminal-docs-btn" onClick={onNavigateDevelopers}>
                     <span>EXPLORE DEVELOPER HUB ↗</span>
                   </button>
@@ -878,14 +841,14 @@ curl -X POST "${window.location.origin}/api/v1/analyze" \\
                     <span className="sys-status-text mono-label">NLI ENGINE V2.4 ONLINE</span>
                   </div>
                   <span className="sys-subtext mono-label">
-                    Accuracy: {((benchmarkResult?.normalized_verdict_accuracy ?? 1.0) * 100).toFixed(1)}% • Stale Recall: 100%
+                    Benchmark: offline controlled fixtures, not live accuracy
                   </span>
                 </div>
               </div>
 
               <div className="footer-bottom-bar">
                 <span className="footer-copy mono-label">© {new Date().getFullYear()} EPOCLAIM. ALL RIGHTS RESERVED.</span>
-                <span className="footer-coords mono-label">LATENCY &lt; 500MS • DETERMINISTIC • EVIDENCE-GROUNDED VERIFICATION</span>
+                <span className="footer-coords mono-label">DETERMINISTIC • EVIDENCE-GROUNDED VERIFICATION</span>
               </div>
             </footer>
           </div>
