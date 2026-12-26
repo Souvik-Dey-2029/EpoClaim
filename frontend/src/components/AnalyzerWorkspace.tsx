@@ -80,18 +80,25 @@ export function AnalyzerWorkspace({
     }
   }, [responseText]);
 
+  const [slowWakeup, setSlowWakeup] = useState(false);
+
   // Progressive pipeline stage progression for honest loading feedback
   useEffect(() => {
     if (!loading) {
       setActiveStageStep(1);
+      setSlowWakeup(false);
       return;
     }
 
+    const wakeupTimer = window.setTimeout(() => setSlowWakeup(true), 8000);
     const interval = setInterval(() => {
       setActiveStageStep((prev) => (prev < 6 ? prev + 1 : prev));
     }, 1600);
 
-    return () => clearInterval(interval);
+    return () => {
+      window.clearTimeout(wakeupTimer);
+      clearInterval(interval);
+    };
   }, [loading]);
 
   const handleClear = () => {
@@ -206,7 +213,7 @@ export function AnalyzerWorkspace({
               Paste
             </button>
             <span className="surface-counter-text">
-              {wordCount} {wordCount === 1 ? "word" : "words"} &bull; {charCount} chars
+              {wordCount} {wordCount === 1 ? "word" : "words"} &bull; {charCount} / 4,000 chars
             </span>
           </div>
         </div>
@@ -216,6 +223,13 @@ export function AnalyzerWorkspace({
           ref={textareaRef}
           id="target-ai-response"
           rows={4}
+          maxLength={4000}
+          onKeyDown={(e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && !loading && responseText.trim()) {
+              e.preventDefault();
+              onAnalyze();
+            }
+          }}
           className="investigation-textarea"
           placeholder="Paste an AI-generated response to decompose into atomic factual claims and verify against timestamped evidence..."
           value={responseText}
@@ -358,9 +372,25 @@ export function AnalyzerWorkspace({
 
         {/* Error Feedback */}
         {error && (
-          <div className="workspace-error-strip" role="alert">
-            <span className="error-mark">⚠</span>
-            <span>{error}</span>
+          <div className="workspace-error-strip" role="alert" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.75rem" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+              <span className="error-mark">⚠</span>
+              <span>
+                {error.includes("429")
+                  ? "Too many requests right now. Please wait a moment and try again."
+                  : error.toLowerCase().includes("fetch") || error.toLowerCase().includes("network")
+                  ? "You appear to be offline or the server is unreachable."
+                  : error}
+              </span>
+            </div>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={onAnalyze}
+              style={{ minHeight: "36px", padding: "0.35rem 0.85rem", fontSize: "0.8rem", flexShrink: 0 }}
+            >
+              Retry
+            </button>
           </div>
         )}
       </section>
@@ -371,7 +401,9 @@ export function AnalyzerWorkspace({
       {loading && (
         <section className="investigation-progress-stepper" aria-live="polite">
           <div className="stepper-title-row">
-            <span className="stepper-lead-label">Investigating response</span>
+            <span className="stepper-lead-label">
+              {slowWakeup ? "The server may be waking up..." : "Investigating response"}
+            </span>
             <span className="stepper-step-counter">
               Stage 0{activeStageStep} of 06
             </span>
