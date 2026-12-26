@@ -9,6 +9,7 @@ from __future__ import annotations
 import time
 import re
 import logging
+import re
 from starlette.concurrency import run_in_threadpool
 from typing import Any, Dict, List, Optional
 from datetime import datetime
@@ -37,6 +38,35 @@ from app.services.reporting.service import ReportingService
 from app.storage.repository import report_repo
 
 logger = logging.getLogger(__name__)
+
+
+_STOP_WORDS = {
+    "the", "a", "an", "is", "are", "was", "were", "be", "been", "being",
+    "in", "on", "at", "of", "for", "to", "from", "by", "with", "and", "or",
+}
+
+
+def _norm_tokens(text: str) -> set[str]:
+    tokens = set(re.findall(r"[a-z0-9]+", (text or "").lower()))
+    out = set()
+    for t in tokens:
+        if t in _STOP_WORDS or len(t) <= 1:
+            continue
+        out.add(t[:-1] if len(t) > 3 and t.endswith("s") else t)
+    return out
+
+
+def _passes_subject_gate(claim, rec) -> bool:
+    subj = (claim.entity or "").strip()
+    if not subj and getattr(claim, "propositions", None):
+        subj = (claim.propositions[0].subject or "").strip()
+    subj_tokens = _norm_tokens(subj)
+    if not subj_tokens:
+        return True
+    doc_text = f"{getattr(rec, 'source_title', '') or ''} {getattr(rec, 'verification_context', '') or ''} {getattr(rec, 'citation_text', '') or ''}"
+    doc_tokens = _norm_tokens(doc_text)
+    coverage = len(subj_tokens & doc_tokens) / len(subj_tokens)
+    return coverage >= 0.6
 
 
 class EpoClaimPipeline:
@@ -107,8 +137,10 @@ class EpoClaimPipeline:
 
         # 6. Process each claim through candidate pool, retrieval, ranking, verification, and freshness
         for claim in normalized_claims:
-            # Combine local evidence and web evidence relevant to this run
-            candidate_pool: List[EvidenceRecord] = list(local_evidence) + list(web_evidence)
+            # Combine local evidence and web evidence belonging to this claim, then apply subject relevance gate
+            claim_web = [e for e in web_evidence if not getattr(e, "claim_id", None) or e.claim_id == claim.claim_id]
+            raw_pool: List[EvidenceRecord] = list(local_evidence) + claim_web
+            candidate_pool: List[EvidenceRecord] = [e for e in raw_pool if _passes_subject_gate(claim, e)]
 
             if not candidate_pool:
                 # No external or local evidence available
