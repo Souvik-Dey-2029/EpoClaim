@@ -107,9 +107,9 @@ class FreshnessService:
 
         # Adjust half-life based on claim volatility
         if sensitivity == TemporalSensitivity.FAST_MOVING:
-            half_life = 24.0  # 1 day for fast-moving claims
+            half_life = 30.0 * 24.0  # 30 days for fast-moving claims
         elif sensitivity == TemporalSensitivity.SLOW_MOVING:
-            half_life = settings.default_half_life_hours  # 7 days
+            half_life = 365.0 * 24.0  # 365 days for slow-moving claims
         else:
             half_life = float("inf")  # Invariant claims do not decay
 
