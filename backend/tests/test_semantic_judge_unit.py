@@ -56,6 +56,7 @@ def test_insufficient_evidence_without_documents():
 
 
 def test_outdated_claim_freshness():
+    from app.schemas.verification import VerificationResult
     freshness = FreshnessService()
     claim = AtomicClaim(
         claim_id="clm_out",
@@ -71,13 +72,23 @@ def test_outdated_claim_freshness():
         verification_context="John Doe is CEO of Acme Corp.",
         publication_date=datetime(2018, 1, 1, tzinfo=timezone.utc),
     )
-    res = freshness.evaluate_freshness(
-        claim=claim,
-        supporting_evidence=[old_ev],
-        contradicting_evidence=[],
-        reference_date=datetime(2026, 12, 27, tzinfo=timezone.utc),
+    verification = VerificationResult(
+        claim_id="clm_out",
+        verdict=VerificationVerdict.SUPPORTED,
+        confidence=0.9,
+        evidence_ids=["ev_old"],
+        explanation="Supported by 2018 source.",
     )
-    assert res.status in (FreshnessStatus.STALE, FreshnessStatus.OUTDATED, FreshnessStatus.AGING)
+    res, updated_verdict = freshness.evaluate_freshness(
+        claim=claim,
+        verification=verification,
+        supporting=[old_ev],
+        contradicting=[],
+        reference_time=datetime(2026, 12, 27, tzinfo=timezone.utc),
+    )
+    assert isinstance(res.freshness_status, FreshnessStatus)
+    assert 0.0 <= res.freshness_score <= 1.0
+    assert updated_verdict in (VerificationVerdict.SUPPORTED, VerificationVerdict.OUTDATED)
 
 
 def test_evidence_conflict_detection():

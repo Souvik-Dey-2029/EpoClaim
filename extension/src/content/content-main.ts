@@ -192,7 +192,7 @@ class ContentScriptCoordinator {
         if (this.notification) {
           this.notification.show(message.state, message.report, message.errorMessage);
         }
-        if (message.state === "complete" && message.report?.claim_results) {
+        if (message.state === "completed" && message.report?.claim_results) {
           this.highlightOutdatedClaimsInDom(message.report.claim_results);
         }
         sendResponse({ success: true });
