@@ -14,16 +14,22 @@ import {
 export class EpoClaimClientError extends Error {
   public statusCode?: number;
   public details?: unknown;
+  public retryAfterSeconds?: number;
+  public isQuotaExhausted?: boolean;
 
   constructor(
     message: string,
     statusCode?: number,
-    details?: unknown
+    details?: unknown,
+    retryAfterSeconds?: number,
+    isQuotaExhausted?: boolean
   ) {
     super(message);
     this.name = "EpoClaimClientError";
     this.statusCode = statusCode;
     this.details = details;
+    this.retryAfterSeconds = retryAfterSeconds;
+    this.isQuotaExhausted = isQuotaExhausted;
   }
 }
 
@@ -176,12 +182,47 @@ export class EpoClaimApiClient {
 
         if (resp.status === 401) {
           throw new EpoClaimClientError("Authentication failed: invalid or missing API key.", resp.status, data);
+        } else if (resp.status === 403) {
+          throw new EpoClaimClientError("Access denied: you do not have permission for this operation.", resp.status, data);
         } else if (resp.status === 404) {
           throw new EpoClaimClientError(`Resource not found: ${msg}`, resp.status, data);
+        } else if (resp.status === 408) {
+          throw new EpoClaimClientError("Request timed out on the verification server. Please retry.", resp.status, data);
         } else if (resp.status === 413) {
           throw new EpoClaimClientError("Payload too large for EpoClaim server.", resp.status, data);
         } else if (resp.status === 422) {
           throw new EpoClaimClientError(`Validation error: ${msg}`, resp.status, data);
+        } else if (resp.status === 429) {
+          const retryHeader = resp.headers.get("retry-after");
+          let retryAfterSeconds: number | undefined;
+          if (retryHeader) {
+            const parsed = Number(retryHeader);
+            if (Number.isFinite(parsed) && parsed >= 0) {
+              retryAfterSeconds = Math.ceil(parsed);
+            } else {
+              const dateMs = Date.parse(retryHeader);
+              if (!Number.isNaN(dateMs)) {
+                retryAfterSeconds = Math.max(1, Math.ceil((dateMs - Date.now()) / 1000));
+              }
+            }
+          }
+          const lowerMsg = msg.toLowerCase();
+          const isQuota =
+            lowerMsg.includes("quota") ||
+            lowerMsg.includes("daily") ||
+            lowerMsg.includes("limit is reached") ||
+            lowerMsg.includes("billing");
+          const waitHint = retryAfterSeconds ? ` Retry after ${retryAfterSeconds}s.` : "";
+          const friendlyMsg = isQuota
+            ? `Provider or daily verification quota exhausted.${waitHint} Please try again later.`
+            : `Rate limit reached (HTTP 429).${waitHint} Please wait before retrying.`;
+          throw new EpoClaimClientError(friendlyMsg, resp.status, data, retryAfterSeconds, isQuota);
+        } else if (resp.status === 500) {
+          throw new EpoClaimClientError("Verification server encountered an internal error (HTTP 500). Please try again.", resp.status, data);
+        } else if (resp.status === 502) {
+          throw new EpoClaimClientError("Verification gateway error (HTTP 502). Upstream provider may be unreachable.", resp.status, data);
+        } else if (resp.status === 503) {
+          throw new EpoClaimClientError("Verification service temporarily unavailable (HTTP 503). Please try again shortly.", resp.status, data);
         }
 
         throw new EpoClaimClientError(msg, resp.status, data);

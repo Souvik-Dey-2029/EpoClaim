@@ -105,10 +105,10 @@ async def analyze_response(
     """Analyze an AI-generated answer for factual correctness and temporal freshness."""
     _check_ip_rate_limit(http_request)
     _check_global_daily_caps(request.enable_live_search)
-    if _auth is None and len(request.response_text or "") > 4000:
+    if _auth is None and len(request.response_text or "") > 50000:
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Public web requests are limited to 4,000 characters.",
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail="Public web requests are limited to 50,000 characters.",
         )
     try:
         report = await pipeline.run(request)

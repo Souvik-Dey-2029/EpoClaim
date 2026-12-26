@@ -14,11 +14,12 @@ from app.schemas.verification import VerificationVerdict
 from app.schemas.freshness import FreshnessStatus
 from app.services.claim_verification.service import ClaimVerificationService
 from app.services.freshness.service import FreshnessService
+from tests.mock_judge import DeterministicMockJudge
 
 
 @pytest.fixture
 def verifier():
-    return ClaimVerificationService()
+    return ClaimVerificationService(semantic_provider=DeterministicMockJudge())
 
 
 @pytest.fixture
