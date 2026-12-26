@@ -91,10 +91,10 @@ class ClaimVerificationService:
         claim_id: str,
         propositions: List[StructuredProposition],
         evidence_records: List[EvidenceRecord],
-    ) -> Tuple[Dict[Tuple[str, str], Tuple[float, float, float]], bool]:
-        """Query semantic_provider with a single bounded batch (<=6 evidence items) and return ((p_id, ev_id) -> (e, c, n), judge_unavailable)."""
+    ) -> Tuple[Dict[Tuple[str, str], Tuple[float, float, float]], bool, set]:
+        """Query semantic_provider with a single bounded batch (<=6 evidence items) and return ((p_id, ev_id) -> (e, c, n), judge_unavailable, prior_ids)."""
         if not self.semantic_provider or not self.semantic_provider.is_available:
-            return {}, True
+            return {}, True, set()
 
         max_ev = min(6, max(1, settings.bifrost_max_batch_evidence))
         ev_chunk = evidence_records[:max_ev]
@@ -136,13 +136,19 @@ class ClaimVerificationService:
             for ass in resp.assessments:
                 scores = self._map_llm_relation_to_scores(ass.relation, ass.confidence)
                 results_map[(ass.proposition_id, ass.evidence_id)] = scores
-            return results_map, False
+            prior = {
+                a.evidence_id
+                for a in resp.assessments
+                if getattr(a, "claim_was_true_before", False)
+                and str(getattr(a.relation, "value", a.relation)) == "CONTRADICTS"
+            }
+            return results_map, False, prior
         except Exception as exc:
             logger.warning(
                 f"LLM batch assessment failed for claim {claim_id}: {exc}; "
                 "returning judge_unavailable."
             )
-            return {}, True
+            return {}, True, set()
 
     def _get_model(self):
         if not settings.enable_hf_models:
@@ -202,6 +208,7 @@ class ClaimVerificationService:
         llm_scores_map: Dict[Tuple[str, str], Tuple[float, float, float]] = {}
         props_to_eval: List[StructuredProposition] = []
         judge_unavailable = True
+        prior_ids: set = set()
         if self.semantic_provider and self.semantic_provider.is_available:
             props_to_eval = (
                 claim.propositions
@@ -218,7 +225,7 @@ class ClaimVerificationService:
                     )
                 ]
             )
-            llm_scores_map, judge_unavailable = self._run_async_safely(
+            llm_scores_map, judge_unavailable, prior_ids = self._run_async_safely(
                 self._evaluate_llm_batch(claim.claim_id, props_to_eval, clean_records)
             )
 
@@ -237,6 +244,9 @@ class ClaimVerificationService:
             lookup_key = (primary_prop_id, rec.evidence_id)
             if lookup_key in llm_scores_map:
                 ent, contra, neu = llm_scores_map[lookup_key]
+            elif not judge_unavailable:
+                # The judge ran but gave no usable answer for this pair: never guess.
+                ent, contra, neu = 0.0, 0.0, 1.0
             else:
                 ent, contra, neu = self._score_pair(claim, rec, model)
             pair_scores_by_ev[rec.evidence_id] = (ent, contra, neu)
@@ -276,7 +286,7 @@ class ClaimVerificationService:
             for cl in clusters:
                 c_triples: List[Tuple[float, float, float, float, float]] = []
                 for m in cl.members:
-                    ent, contra, neu = pair_scores_by_ev.get(m.evidence_id) or self._score_pair(claim, m, model)
+                    ent, contra, neu = pair_scores_by_ev.get(m.evidence_id, (0.0, 0.0, 1.0))
                     r_i = getattr(m, "relevance_score", 0.8) or 0.8
                     q_i = getattr(m, "source_quality", 0.9) or 0.9
                     c_triples.append((ent, contra, neu, r_i, q_i))
@@ -319,6 +329,7 @@ class ClaimVerificationService:
 
         result = VerificationResult(
             claim_id=claim.claim_id,
+            was_true_before=verdict == VerificationVerdict.CONTRADICTED and bool(prior_ids),
             verdict=verdict,
             entailment_score=round(agg_support, 4),
             contradiction_score=round(agg_contra, 4),

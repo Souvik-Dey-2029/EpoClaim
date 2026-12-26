@@ -60,7 +60,8 @@ def _passes_subject_gate(claim, rec) -> bool:
     subj = (claim.entity or "").strip()
     if not subj and getattr(claim, "propositions", None):
         subj = (claim.propositions[0].subject or "").strip()
-    subj_tokens = _norm_tokens(subj)
+    # Version numbers are not part of the subject: "iPhone 17" evidence is about "iPhone 15".
+    subj_tokens = {t for t in _norm_tokens(subj) if not t.isdigit()}
     if not subj_tokens:
         return True
     doc_text = f"{getattr(rec, 'source_title', '') or ''} {getattr(rec, 'verification_context', '') or ''} {getattr(rec, 'citation_text', '') or ''}"

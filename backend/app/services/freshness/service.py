@@ -173,6 +173,9 @@ class FreshnessService:
             freshness_status = FreshnessStatus.UNKNOWN
             explanation = "No publication dates were available on retrieved evidence; freshness cannot be measured precisely."
 
+        if verification.was_true_before and verification.verdict == VerificationVerdict.CONTRADICTED:
+            is_superseded = True
+
         # Handle supersedence & outdated detection
         if is_superseded:
             updated_verdict = VerificationVerdict.OUTDATED
