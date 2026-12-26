@@ -2,9 +2,10 @@ import { useState, useEffect } from "react";
 import { CinematicScrollLanding } from "./CinematicScrollLanding";
 import { MobileLandingPage } from "./MobileLandingPage";
 import type { BenchmarkReport } from "../types";
+import type { CircleOrigin } from "../motion/hooks";
 
 export interface LandingHeroProps {
-  onLaunchAnalyzer: () => void;
+  onLaunchAnalyzer: (origin?: CircleOrigin) => void;
   onNavigateBenchmark: () => void;
   onNavigateDevelopers?: () => void;
   onOpenExtensionInstall: () => void;

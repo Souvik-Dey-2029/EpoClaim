@@ -26,7 +26,7 @@ export function MobileLandingPage({
           <button
             type="button"
             className="mobile-btn-primary"
-            onClick={onLaunchAnalyzer}
+            onClick={(e) => onLaunchAnalyzer({ x: e.clientX, y: e.clientY })}
           >
             Check an AI Answer →
           </button>
@@ -129,7 +129,7 @@ export function MobileLandingPage({
       <footer className="mobile-footer">
         <div className="mobile-eyebrow">EPOCLAIM PLATFORM</div>
         <div className="mobile-footer-links">
-          <button type="button" className="mobile-footer-link" onClick={onLaunchAnalyzer}>
+          <button type="button" className="mobile-footer-link" onClick={(e) => onLaunchAnalyzer({ x: e.clientX, y: e.clientY })}>
             Answer Analyzer
           </button>
           <button type="button" className="mobile-footer-link" onClick={onNavigateBenchmark}>
