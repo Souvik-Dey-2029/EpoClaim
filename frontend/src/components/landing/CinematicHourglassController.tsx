@@ -32,12 +32,13 @@ export function CinematicHourglassController({
     const isMobile = window.innerWidth <= 768;
 
     const ctx = gsap.context(() => {
-      // Hero emergence from darkness
-      gsap.fromTo(
-        stage,
-        { scale: 0.72, opacity: 0 },
-        { scale: 1, opacity: 1, duration: 1.1, delay: 0.35, ease: "power3.out" }
-      );
+      // Hero emergence from depth (always visible, never stuck at opacity 0)
+      gsap.from(stage, {
+        scale: 0.78,
+        duration: 0.95,
+        delay: 0.25,
+        ease: "power3.out",
+      });
 
       // Continuous scroll-linked storytelling timeline
       const tl = gsap.timeline({
@@ -49,43 +50,39 @@ export function CinematicHourglassController({
         },
       });
 
-      // 1. Hero -> Knowledge Cutoff (moves left, 180-deg revolution)
+      // 1. Hero -> Knowledge Cutoff (moves sideways to the right, 180-deg revolution)
       tl.to(stage, {
-        xPercent: isMobile ? 0 : -24,
-        yPercent: -2,
-        scale: isMobile ? 0.78 : 0.88,
+        xPercent: isMobile ? 0 : 32,
+        yPercent: -4,
+        scale: isMobile ? 0.72 : 0.82,
         rotation: 180,
-        opacity: 0.9,
         duration: 0.25,
         ease: "none",
       })
-        // 2. Knowledge Cutoff -> Forensic Engine (returns center, 3D investigation)
+        // 2. Knowledge Cutoff -> Forensic Engine (moves sideways to the left, 3D investigation)
         .to(stage, {
-          xPercent: 0,
+          xPercent: isMobile ? 0 : -34,
           yPercent: 2,
-          scale: isMobile ? 0.75 : 0.85,
+          scale: isMobile ? 0.7 : 0.8,
           rotation: 270,
-          opacity: 0.82,
           duration: 0.25,
           ease: "none",
         })
-        // 3. Forensic Engine -> Verdict System (shifts right, verification orbit)
+        // 3. Forensic Engine -> Verdict System (moves sideways to the right, verification orbit)
         .to(stage, {
-          xPercent: isMobile ? 0 : 18,
+          xPercent: isMobile ? 0 : 34,
           yPercent: -2,
-          scale: isMobile ? 0.78 : 0.84,
+          scale: isMobile ? 0.72 : 0.82,
           rotation: 360,
-          opacity: 0.86,
           duration: 0.25,
           ease: "none",
         })
-        // 4. Verdict System -> Final CTA (returns center, wider calm presence)
+        // 4. Verdict System -> Final CTA (stays sideways on the right, framing the CTA)
         .to(stage, {
-          xPercent: 0,
+          xPercent: isMobile ? 0 : 34,
           yPercent: -4,
-          scale: isMobile ? 0.84 : 0.94,
+          scale: isMobile ? 0.76 : 0.88,
           rotation: 360,
-          opacity: 0.95,
           duration: 0.25,
           ease: "none",
         });

@@ -65,7 +65,6 @@ export function KnowledgeCutoffSection() {
             {/* Left: Original AI Answer */}
             <article
               className={`cine-compare-panel ${!isShifted ? "is-active" : "is-historical"}`}
-              data-motion="card-expand"
             >
               <div className="cine-panel-top">
                 <span className="mono-label">ORIGINAL AI ANSWER</span>
@@ -106,7 +105,6 @@ export function KnowledgeCutoffSection() {
             {/* Right: Current Reality */}
             <article
               className={`cine-compare-panel ${isShifted ? "is-active is-shifted" : ""}`}
-              data-motion="card-expand"
             >
               <div className="cine-panel-top">
                 <span className="mono-label">CURRENT REALITY</span>
