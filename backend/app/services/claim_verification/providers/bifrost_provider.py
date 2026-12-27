@@ -109,6 +109,7 @@ class BifrostSemanticProvider(BaseSemanticReasoningProvider):
         self._custom_client = http_client
         self._last_connect_failure_time: float = 0.0
         self._cooldown_seconds: float = 30.0
+        self._last_error: Optional[str] = None
 
     @staticmethod
     def _calculate_backoff_delay(attempt: int, base_delay: float = 0.5, max_delay: float = 5.0) -> float:
@@ -568,6 +569,7 @@ class BifrostSemanticProvider(BaseSemanticReasoningProvider):
             if should_close:
                 await client.aclose()
 
+        self._last_error = str(last_error)[:200] if last_error else "unknown_error"
         raise RuntimeError(f"Bifrost assessment failed after {attempts} attempts: {last_error}")
 
     def _build_chat_payload(self, request: BatchAssessmentRequest) -> Dict[str, Any]:

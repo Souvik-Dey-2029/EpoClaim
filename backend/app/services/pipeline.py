@@ -259,6 +259,7 @@ class EpoClaimPipeline:
                 "model": getattr(self.verifier.semantic_provider, "_model", None),
                 "base_url": getattr(self.verifier.semantic_provider, "_base_url", None),
                 "api_key_configured": bool(getattr(self.verifier.semantic_provider, "_api_key", None)),
+                "last_error": getattr(self.verifier.semantic_provider, "_last_error", None),
             },
             "reference_date": ref_dt.isoformat() if ref_dt else None,
         }
