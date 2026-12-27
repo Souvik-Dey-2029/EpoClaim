@@ -599,3 +599,52 @@ def test_report_provenance_sqlite_survival(temp_db):
     ev = retrieved.evidence_sources[0]
     assert ev.source_url == "https://python.org/release-312"
     assert ev.source_title == "Python Release"
+
+
+# 25. Different claims do not share unrelated cached evidence
+def test_different_claims_do_not_share_cache(search_client, cache):
+    mock_resp_a = MagicMock()
+    mock_resp_a.status_code = 200
+    mock_resp_a.json.return_value = {
+        "request_id": "req_a",
+        "results": [{"url": "https://example.com/a", "title": "A", "content": "Evidence for claim A.", "score": 0.9}],
+    }
+    mock_resp_b = MagicMock()
+    mock_resp_b.status_code = 200
+    mock_resp_b.json.return_value = {
+        "request_id": "req_b",
+        "results": [{"url": "https://example.com/b", "title": "B", "content": "Evidence for claim B.", "score": 0.9}],
+    }
+
+    with patch("httpx.AsyncClient.post", side_effect=[mock_resp_a, mock_resp_b]) as mock_post:
+        res_a = asyncio.run(search_client.search("Claim alpha about mars"))
+        res_b = asyncio.run(search_client.search("Claim beta about venus"))
+
+    assert mock_post.call_count == 2
+    assert res_a["source"] == "live"
+    assert res_b["source"] == "live"
+    assert res_a["results"][0]["url"] == "https://example.com/a"
+    assert res_b["results"][0]["url"] == "https://example.com/b"
+
+
+# 26. Pipeline retrieval_mode transparency
+def test_pipeline_retrieval_mode_transparency(monkeypatch):
+    from app.services.pipeline import EpoClaimPipeline
+    from tests.mock_judge import DeterministicMockJudge
+
+    async def _run_with_meta(meta_override):
+        pipeline = EpoClaimPipeline(semantic_provider=DeterministicMockJudge())
+        async def fake_research(claims, max_searches_per_analysis=None):
+            return [], meta_override
+        monkeypatch.setattr(pipeline.researcher, "research_claims", fake_research)
+        req = AnalyzeRequest(
+            response_text="The current CEO of OpenAI is Sam Altman.",
+            enable_live_search=True,
+        )
+        report = await pipeline.run(req)
+        return report.execution_metadata["retrieval_mode"]
+
+    assert asyncio.run(_run_with_meta({"searches_executed": 1, "cache_hits": 0, "errors": []})) == "live_web_retrieved"
+    assert asyncio.run(_run_with_meta({"searches_executed": 0, "cache_hits": 1, "errors": []})) == "cached_web_reused"
+    assert asyncio.run(_run_with_meta({"searches_executed": 0, "cache_hits": 0, "errors": ["HTTP 429"]})) == "live_web_failed"
+    assert asyncio.run(_run_with_meta({"searches_executed": 0, "cache_hits": 0, "errors": []})) == "retrieval_unavailable"

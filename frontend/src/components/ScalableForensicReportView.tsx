@@ -1090,6 +1090,7 @@ export function ScalableForensicReportView({
                 <div className="audit-collapsed-summary font-mono">
                   <span>ID: {report.report_id.slice(0, 16)}</span>
                   <span>• Mode: {report.execution_metadata?.engine || "LLM Judge"}</span>
+                  <span>• Retrieval: {report.execution_metadata?.retrieval_mode || "local_only"}</span>
                   <span>• Claims: {report.total_claims}</span>
                 </div>
               )}
@@ -1118,6 +1119,10 @@ export function ScalableForensicReportView({
                     <div className="kv-row">
                       <span className="kv-k">Engine Mode:</span>
                       <span className="kv-v">{report.execution_metadata?.engine || "LLM Judge"}</span>
+                    </div>
+                    <div className="kv-row">
+                      <span className="kv-k">Retrieval Mode:</span>
+                      <span className="kv-v">{report.execution_metadata?.retrieval_mode || "local_only"}</span>
                     </div>
                     <div className="kv-row">
                       <span className="kv-k">Total Claims:</span>

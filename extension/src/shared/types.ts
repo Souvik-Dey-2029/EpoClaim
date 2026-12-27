@@ -139,6 +139,7 @@ export interface ClaimAnalysisDetail {
   verification: VerificationResult;
   freshness: FreshnessResult;
   supporting_evidence: EvidenceRecord[];
+  retrieved_evidence?: EvidenceRecord[];
   contradicting_evidence: EvidenceRecord[];
 }
 

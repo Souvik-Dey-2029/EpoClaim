@@ -759,6 +759,34 @@ export function SidePanelApp() {
                             </ul>
                           </div>
                         )}
+                        {detail.retrieved_evidence && detail.retrieved_evidence.length > 0 && (
+                          <div className="drawer-item">
+                            <span className="drawer-label">
+                              Retrieved Evidence (Unverified, {detail.retrieved_evidence.length}):
+                            </span>
+                            <ul className="propositions-list">
+                              {detail.retrieved_evidence.map((ev, evIdx) => {
+                                const safeUrl = sanitizeUrl(ev.source_url);
+                                return (
+                                  <li key={ev.evidence_id || evIdx} className="proposition-bullet">
+                                    {safeUrl ? (
+                                      <a
+                                        href={safeUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="evidence-source-link"
+                                      >
+                                        {ev.source_title || ev.source_domain || safeUrl} ↗
+                                      </a>
+                                    ) : (
+                                      <span>{ev.source_title || ev.source_domain || "Retrieved Source"}</span>
+                                    )}
+                                  </li>
+                                );
+                              })}
+                            </ul>
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>
