@@ -652,17 +652,21 @@
 }
 
 @media (max-width: 768px) {
+  .cine-filament-layer {
+    opacity: 0.22;
+  }
+
   .cine-persistent-hourglass-layer {
     align-items: flex-start;
-    justify-content: center;
+    justify-content: flex-end;
     padding-top: 4.5rem;
-    padding-right: 0;
-    opacity: 0.35;
+    padding-right: 0.5rem;
+    opacity: 0.22;
   }
 
   .cine-hourglass-stage {
-    width: 210px;
-    height: 210px;
+    width: 150px;
+    height: 150px;
   }
 
   .cine-editorial-grid,

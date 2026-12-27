@@ -3,6 +3,7 @@ import { EpoClaimLogo } from "./EpoClaimLogo";
 import { ChromeIcon } from "./ChromeExtensionModal";
 import type { TavilyStatus } from "../types";
 import type { AppRoute } from "../App";
+import "./LandingHeader.css";
 
 interface LandingHeaderProps {
   engineOnline?: boolean;
