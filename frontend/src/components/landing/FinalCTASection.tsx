@@ -1,3 +1,5 @@
+import { useRef } from "react";
+import { usePaperExpansion } from "./usePaperExpansion";
 import type { CircleOrigin } from "../../motion/hooks";
 
 interface FinalCTASectionProps {
@@ -9,6 +11,8 @@ export function FinalCTASection({
   onLaunchAnalyzer,
   onOpenExtensionInstall,
 }: FinalCTASectionProps) {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  usePaperExpansion(sectionRef);
   const handleStartClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     onLaunchAnalyzer({
@@ -18,20 +22,26 @@ export function FinalCTASection({
   };
 
   return (
-    <section className="cine-section cine-final-cta-section" aria-labelledby="final-cta-heading">
-      <div className="cine-final-glow" aria-hidden="true" />
-      <div className="cine-container cine-final-inner">
+    <section
+      ref={sectionRef}
+      className="cine-section cine-final-cta-section"
+      aria-labelledby="final-cta-heading"
+    >
+      <div className="cine-container cine-final-inner cine-paper-frame">
         <h2 id="final-cta-heading" className="cine-final-title">
-          <span>DON&rsquo;T JUST READ AI ANSWERS.</span>
-          <span className="cine-hero-line-accent">QUESTION THEIR AGE.</span>
+          <span data-motion="headline-left">DON&rsquo;T JUST READ AI ANSWERS.</span>
+          <span className="cine-hero-line-accent" data-motion="headline-right">
+            QUESTION THEIR AGE.
+          </span>
         </h2>
-        <p className="cine-final-desc">
+        <p className="cine-final-desc" data-motion="description">
           Bring evidence and temporal awareness to the answers you rely on.
         </p>
         <div className="cine-hero-actions">
           <button
             type="button"
             className="cine-btn-primary"
+            data-motion="cta"
             onClick={handleStartClick}
           >
             <span>START VERIFYING</span>
@@ -40,6 +50,7 @@ export function FinalCTASection({
           <button
             type="button"
             className="cine-btn-secondary"
+            data-motion="cta"
             onClick={onOpenExtensionInstall}
           >
             <span>ADD TO CHROME</span>

@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { usePaperExpansion } from "./usePaperExpansion";
 
 gsap.registerPlugin(ScrollTrigger);
 
 export function KnowledgeCutoffSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const [progress, setProgress] = useState(0);
+  usePaperExpansion(sectionRef);
 
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -39,14 +41,14 @@ export function KnowledgeCutoffSection() {
       className="cine-section cine-cutoff-section"
       aria-labelledby="cutoff-heading"
     >
-      <div className="cine-container">
+      <div className="cine-container cine-paper-frame">
         <div className="cine-section-header">
-          <div className="cine-eyebrow">01 / THE PROBLEM</div>
+          <div className="cine-eyebrow" data-motion="eyebrow">01 / THE PROBLEM</div>
           <h2 id="cutoff-heading" className="cine-section-title">
-            <span>TRUE THEN.</span>
-            <span className="cine-text-muted">WRONG NOW?</span>
+            <span data-motion="headline-left">TRUE THEN.</span>
+            <span className="cine-text-muted" data-motion="headline-right">WRONG NOW?</span>
           </h2>
-          <p className="cine-section-desc">
+          <p className="cine-section-desc" data-motion="description">
             An answer can be perfectly correct when generated and dangerously outdated
             months later. Traditional fact-checking often misses the moment when
             information changes.
@@ -61,7 +63,10 @@ export function KnowledgeCutoffSection() {
 
           <div className="cine-comparison-grid">
             {/* Left: Original AI Answer */}
-            <article className={`cine-compare-panel ${!isShifted ? "is-active" : "is-historical"}`}>
+            <article
+              className={`cine-compare-panel ${!isShifted ? "is-active" : "is-historical"}`}
+              data-motion="card-expand"
+            >
               <div className="cine-panel-top">
                 <span className="mono-label">ORIGINAL AI ANSWER</span>
                 <span className="cine-status-tag tag-emerald">VALID AT GENERATION</span>
@@ -99,7 +104,10 @@ export function KnowledgeCutoffSection() {
             </div>
 
             {/* Right: Current Reality */}
-            <article className={`cine-compare-panel ${isShifted ? "is-active is-shifted" : ""}`}>
+            <article
+              className={`cine-compare-panel ${isShifted ? "is-active is-shifted" : ""}`}
+              data-motion="card-expand"
+            >
               <div className="cine-panel-top">
                 <span className="mono-label">CURRENT REALITY</span>
                 <span className="cine-status-tag tag-violet">TEMPORAL CHANGE DETECTED</span>

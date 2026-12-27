@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { usePaperExpansion } from "./usePaperExpansion";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -30,6 +31,7 @@ const ILLUSTRATIVE_SOURCES = [
 
 export function ForensicEngineSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
+  usePaperExpansion(sectionRef);
 
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -60,13 +62,13 @@ export function ForensicEngineSection() {
       className="cine-section cine-forensic-section"
       aria-labelledby="forensic-heading"
     >
-      <div className="cine-container">
+      <div className="cine-container cine-paper-frame">
         <div className="cine-section-header">
-          <div className="cine-eyebrow">02 / THE INVESTIGATION</div>
-          <h2 id="forensic-heading" className="cine-section-title">
+          <div className="cine-eyebrow" data-motion="eyebrow">02 / THE INVESTIGATION</div>
+          <h2 id="forensic-heading" className="cine-section-title" data-motion="headline-left">
             EVERY CLAIM NEEDS EVIDENCE.
           </h2>
-          <p className="cine-section-desc">
+          <p className="cine-section-desc" data-motion="description">
             EpoClaim breaks AI-generated answers into individual claims, investigates
             them against web evidence and evaluates whether the information remains
             accurate.
@@ -103,7 +105,7 @@ export function ForensicEngineSection() {
                   RETRIEVED EVIDENCE SOURCES (ILLUSTRATIVE)
                 </div>
                 {ILLUSTRATIVE_SOURCES.map((src) => (
-                  <div key={src.domain} className="cine-evidence-item">
+                  <div key={src.domain} className="cine-evidence-item" data-motion="card-expand">
                     <div className="cine-evidence-meta">
                       <span className="cine-evidence-domain mono-label">{src.domain}</span>
                       <span className="cine-evidence-date mono-label">{src.date}</span>

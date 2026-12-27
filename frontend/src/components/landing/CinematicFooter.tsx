@@ -1,4 +1,6 @@
+import { useRef } from "react";
 import { EpoClaimLogo } from "../EpoClaimLogo";
+import { usePaperExpansion } from "./usePaperExpansion";
 import type { CircleOrigin } from "../../motion/hooks";
 
 interface CinematicFooterProps {
@@ -14,11 +16,14 @@ export function CinematicFooter({
   onNavigateDevelopers,
   onScrollToSection,
 }: CinematicFooterProps) {
+  const footerRef = useRef<HTMLElement | null>(null);
+  usePaperExpansion(footerRef);
+
   return (
-    <footer className="cine-footer" role="contentinfo">
+    <footer ref={footerRef} className="cine-footer" role="contentinfo">
       <div className="cine-container cine-footer-grid">
         {/* Brand Column */}
-        <div className="cine-footer-brand">
+        <div className="cine-footer-brand" data-motion="footer-col">
           <EpoClaimLogo size={36} showWordmark={true} />
           <p className="cine-footer-tagline">
             Temporal fact verification and stale-answer detection for AI-generated
@@ -30,7 +35,7 @@ export function CinematicFooter({
         </div>
 
         {/* Column 1 — Workspace */}
-        <div className="cine-footer-col">
+        <div className="cine-footer-col" data-motion="footer-col">
           <h3 className="cine-footer-heading mono-label">WORKSPACE</h3>
           <ul className="cine-footer-list">
             <li>
@@ -64,7 +69,7 @@ export function CinematicFooter({
         </div>
 
         {/* Column 2 — Engineering */}
-        <div className="cine-footer-col">
+        <div className="cine-footer-col" data-motion="footer-col">
           <h3 className="cine-footer-heading mono-label">ENGINEERING</h3>
           <ul className="cine-footer-list">
             <li>
@@ -99,7 +104,7 @@ export function CinematicFooter({
         </div>
 
         {/* Column 3 — System Telemetry */}
-        <div className="cine-footer-col">
+        <div className="cine-footer-col" data-motion="footer-col">
           <h3 className="cine-footer-heading mono-label">SYSTEM TELEMETRY</h3>
           <ul className="cine-footer-list">
             <li className="cine-telemetry-item mono-label">

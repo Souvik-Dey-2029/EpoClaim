@@ -1,8 +1,5 @@
-import { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-gsap.registerPlugin(ScrollTrigger);
+import { useRef } from "react";
+import { usePaperExpansion } from "./usePaperExpansion";
 
 const VERDICT_PANELS = [
   {
@@ -54,28 +51,7 @@ const VERDICT_PANELS = [
 
 export function VerdictSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
-
-  useEffect(() => {
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReducedMotion || !sectionRef.current) return;
-
-    const ctx = gsap.context(() => {
-      gsap.from(".cine-verdict-panel", {
-        y: 22,
-        opacity: 0,
-        duration: 0.65,
-        stagger: 0.09,
-        ease: "power2.out",
-        scrollTrigger: {
-          trigger: ".cine-verdict-grid",
-          start: "top 78%",
-          once: true,
-        },
-      });
-    }, sectionRef);
-
-    return () => ctx.revert();
-  }, []);
+  usePaperExpansion(sectionRef);
 
   return (
     <section
@@ -84,23 +60,24 @@ export function VerdictSection() {
       className="cine-section cine-verdict-section"
       aria-labelledby="verdict-heading"
     >
-      <div className="cine-container">
+      <div className="cine-container cine-paper-frame">
         <div className="cine-section-header">
-          <div className="cine-eyebrow">03 / THE VERDICT</div>
-          <h2 id="verdict-heading" className="cine-section-title">
+          <div className="cine-eyebrow" data-motion="eyebrow">03 / THE VERDICT</div>
+          <h2 id="verdict-heading" className="cine-section-title" data-motion="headline-left">
             KNOW WHAT IS TRUE. NOW.
           </h2>
-          <p className="cine-section-desc">
+          <p className="cine-section-desc" data-motion="description">
             EpoClaim distinguishes unsupported claims from genuinely outdated claims,
             giving every proposition a precise, evidence-grounded classification.
           </p>
         </div>
 
         <div className="cine-verdict-grid">
-          {VERDICT_PANELS.map((panel) => (
+          {VERDICT_PANELS.map((panel, idx) => (
             <article
               key={panel.key}
               className="cine-verdict-panel"
+              data-motion={idx % 2 === 0 ? "alternate-left" : "alternate-right"}
               style={{
                 borderColor: panel.border,
                 backgroundColor: panel.bg,
