@@ -28,9 +28,6 @@ export function EpoClaimLogo({
           <div className="brand-primary-row">
             <span className="brand-name-text">EpoClaim</span>
           </div>
-          <span className="brand-descriptor-text">
-            Temporal Fact Verification & Stale-Answer Detection
-          </span>
         </div>
       )}
     </div>
