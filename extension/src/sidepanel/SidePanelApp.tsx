@@ -717,7 +717,11 @@ export function SidePanelApp() {
 
                     <div className="claim-card-footer">
                       <span className="claim-confidence">
-                        Confidence: {Math.round((detail.verification?.verification_confidence ?? 0.85) * 100)}%
+                        {detail.verification?.verification_confidence === 0 &&
+                        (detail.verification?.verdict === "INSUFFICIENT_EVIDENCE" ||
+                          detail.verification?.verdict === "UNVERIFIED")
+                          ? "Confidence: Unverified"
+                          : `Confidence: ${Math.round((detail.verification?.verification_confidence ?? 0.85) * 100)}%`}
                       </span>
                       <span className="claim-expand-toggle">
                         {isExpanded ? "▲ Collapse details" : "▼ Expand rationale"}
@@ -752,6 +756,34 @@ export function SidePanelApp() {
                                   <span className="prop-polarity">[{p.polarity}]</span>
                                 </li>
                               ))}
+                            </ul>
+                          </div>
+                        )}
+                        {detail.retrieved_evidence && detail.retrieved_evidence.length > 0 && (
+                          <div className="drawer-item">
+                            <span className="drawer-label">
+                              Retrieved Evidence (Unverified, {detail.retrieved_evidence.length}):
+                            </span>
+                            <ul className="propositions-list">
+                              {detail.retrieved_evidence.map((ev, evIdx) => {
+                                const safeUrl = sanitizeUrl(ev.source_url);
+                                return (
+                                  <li key={ev.evidence_id || evIdx} className="proposition-bullet">
+                                    {safeUrl ? (
+                                      <a
+                                        href={safeUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="evidence-source-link"
+                                      >
+                                        {ev.source_title || ev.source_domain || safeUrl} ↗
+                                      </a>
+                                    ) : (
+                                      <span>{ev.source_title || ev.source_domain || "Retrieved Source"}</span>
+                                    )}
+                                  </li>
+                                );
+                              })}
                             </ul>
                           </div>
                         )}

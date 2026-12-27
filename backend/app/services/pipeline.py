@@ -223,6 +223,7 @@ class EpoClaimPipeline:
                     freshness=f_res,
                     supporting_evidence=sup,
                     contradicting_evidence=contra,
+                    retrieved_evidence=eligible_records[:6],
                 )
             )
 
@@ -236,9 +237,9 @@ class EpoClaimPipeline:
             elif research_metadata["cache_hits"] > 0:
                 retrieval_mode = "cached_web_reused"
             elif research_metadata.get("errors"):
-                retrieval_mode = "web_retrieval_failed"
+                retrieval_mode = "live_web_failed"
             else:
-                retrieval_mode = "web_retrieval_unavailable"
+                retrieval_mode = "retrieval_unavailable"
 
         metadata = {
             "duration_ms": duration_ms,
