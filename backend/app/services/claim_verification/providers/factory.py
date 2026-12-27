@@ -34,7 +34,7 @@ def get_configured_semantic_provider(
                 else settings.groq_base_url
             )
             model = (
-                "gemini-2.5-flash"
+                "gemini-3.5-flash-lite"
                 if is_gemini_key
                 else settings.groq_model
             )

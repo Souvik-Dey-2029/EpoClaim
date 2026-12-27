@@ -97,7 +97,7 @@ class BifrostSemanticProvider(BaseSemanticReasoningProvider):
         http_client: Optional[httpx.AsyncClient] = None,
     ):
         raw_base = (base_url or settings.bifrost_base_url or settings.bifrost_endpoint).rstrip("/")
-        if raw_base and not raw_base.endswith("/v1"):
+        if raw_base and not raw_base.endswith("/v1") and not raw_base.endswith("/openai"):
             # Ensure base_url has /v1 prefix for OpenAI-compatible completions
             self._base_url = f"{raw_base}/v1"
         else:
