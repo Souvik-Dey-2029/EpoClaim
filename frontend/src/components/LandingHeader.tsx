@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { EpoClaimLogo } from "./EpoClaimLogo";
 import { ChromeIcon } from "./ChromeExtensionModal";
 import type { TavilyStatus } from "../types";
@@ -20,6 +20,16 @@ export function LandingHeader({
   onOpenExtensionModal = () => {},
 }: LandingHeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setScrolled(window.scrollY > 24);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const navItems: Array<{
     id: AppRoute | "extension" | "docs";
@@ -29,18 +39,13 @@ export function LandingHeader({
     href?: string;
   }> = [
     {
-      id: "landing",
-      label: "Overview",
-      action: () => onNavigate("landing"),
-    },
-    {
       id: "analyzer",
-      label: "Answer Verification",
+      label: "Workspace",
       action: () => onNavigate("analyzer"),
     },
     {
       id: "benchmark",
-      label: "Benchmark Suite",
+      label: "Benchmark",
       action: () => onNavigate("benchmark"),
     },
     {
@@ -48,194 +53,170 @@ export function LandingHeader({
       label: "Developers",
       action: () => onNavigate("developers"),
     },
-    {
-      id: "extension",
-      label: "Chrome Extension",
-      action: onOpenExtensionModal,
-    },
-    {
-      id: "docs",
-      label: "Documentation ↗",
-      isExternal: true,
-      href: "https://github.com/Souvik-Dey-2029/EpoClaim",
-    },
   ];
 
+  const handleNavClick = (item: (typeof navItems)[number]) => {
+    setMobileMenuOpen(false);
+    if (item.action) {
+      item.action();
+    }
+  };
+
   return (
-    <header className="landing-cinematic-header" role="banner">
-      {/* Upper-left: Brand Identity Lockup (NOT a desktop navbar) */}
+    <header
+      className={`landing-cinematic-header ${scrolled ? "scrolled" : ""}`}
+      role="banner"
+    >
+      {/* Left: EpoClaim Hourglass Logo, Wordmark & Subtitle */}
       <div
         className="landing-brand-anchor"
-        title="EpoClaim — Temporal Fact Verification Engine"
-        onClick={() => onNavigate("landing")}
+        title="EpoClaim — Temporal Fact Verification & Stale-Answer Detection"
+        onClick={() => {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          onNavigate("landing");
+        }}
         role="button"
         tabIndex={0}
         onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") onNavigate("landing");
+          if (e.key === "Enter" || e.key === " ") {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            onNavigate("landing");
+          }
         }}
       >
-        <EpoClaimLogo size={42} showWordmark={true} />
+        <EpoClaimLogo size={38} showWordmark={true} />
       </div>
 
-      {/* Center: INTENTIONALLY EMPTY ON DESKTOP — NO NAVBAR ACROSS THE TOP */}
-
-      {/* Upper-right: Live Engine & Retrieval Status (Desktop) + Mobile Menu Toggle */}
+      {/* Right: Engine Status, Live Web, Workspace Navigation & Get Started CTA */}
       <div className="landing-status-anchor">
-        {/* Desktop-only status indicators */}
         <div className="landing-desktop-status-group">
           {engineChecking ? (
-            <div className="landing-status-pill checking" title="Querying verification engine health...">
+            <div
+              className="landing-status-pill checking"
+              title="Querying verification engine health..."
+            >
               <span className="status-dot-pulse" />
-              <span className="mono-label">CHECKING ENGINE</span>
+              <span className="mono-label">ENGINE STATUS</span>
             </div>
           ) : (
             <div
               className={`landing-status-pill ${engineOnline ? "online" : "offline"}`}
               title={
                 engineOnline
-                  ? "Temporal verification engine active — multi-clock NLI reasoning ready"
-                  : "Verification engine offline — backend service unreachable"
+                  ? "Temporal verification engine active"
+                  : "Verification engine offline"
               }
             >
               <span className="status-dot" />
-              <span className="mono-label">{engineOnline ? "ENGINE ONLINE" : "ENGINE OFFLINE"}</span>
+              <span className="mono-label">
+                {engineOnline ? "ENGINE ONLINE" : "ENGINE OFFLINE"}
+              </span>
             </div>
           )}
 
           {tavilyStatus?.configured ? (
             <div
-              className="landing-tavily-pill"
-              title={tavilyStatus.available ? "Live web retrieval active via Tavily Search" : "Tavily Search unavailable"}
+              className={`landing-tavily-pill ${tavilyStatus.available ? "live" : "unavailable"}`}
+              title={
+                tavilyStatus.available
+                  ? "Live web retrieval active"
+                  : "Live web retrieval unavailable"
+              }
             >
               <span className="tavily-dot" />
               <span className="mono-label">
-                {tavilyStatus.available ? "Live web" : "Search unavailable"}
+                {tavilyStatus.available ? "LIVE WEB" : "WEB OFFLINE"}
               </span>
             </div>
-          ) : engineOnline ? (
+          ) : (
             <div
               className="landing-tavily-pill fallback"
-              title="Demo evidence (live search unconfigured)"
+              title="Live web retrieval status"
             >
-              <span className="mono-label">DENSE CORPUS ACTIVE</span>
+              <span className="tavily-dot" />
+              <span className="mono-label">LIVE WEB</span>
             </div>
-          ) : null}
+          )}
         </div>
 
-        {/* Mobile Hamburger Menu Toggle Button (Visible only on mobile < 768px) */}
+        <nav className="landing-desktop-nav" aria-label="Workspace navigation">
+          {navItems.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className="landing-nav-link"
+              onClick={() => handleNavClick(item)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </nav>
+
         <button
           type="button"
-          className="landing-mobile-menu-trigger"
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          className="landing-header-cta"
+          onClick={() => onNavigate("analyzer")}
+        >
+          <span>Get Started</span>
+          <span aria-hidden="true">→</span>
+        </button>
+
+        {/* Mobile Menu Toggle */}
+        <button
+          type="button"
+          className="landing-mobile-menu-btn"
           aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
           aria-expanded={mobileMenuOpen}
+          onClick={() => setMobileMenuOpen((prev) => !prev)}
         >
-          <span className="menu-icon-glyph">{mobileMenuOpen ? "✕" : "☰"}</span>
-          <span className="menu-icon-text">MENU</span>
+          <span className={`hamburger-line ${mobileMenuOpen ? "open" : ""}`} />
+          <span className={`hamburger-line ${mobileMenuOpen ? "open" : ""}`} />
         </button>
       </div>
 
-      {/* Mobile Navigation Drawer Overlay (< 768px) */}
+      {/* Mobile Dropdown Drawer */}
       {mobileMenuOpen && (
-        <div className="mobile-nav-drawer-backdrop" onClick={() => setMobileMenuOpen(false)}>
-          <div
-            className="mobile-nav-drawer-sheet"
-            onClick={(e) => e.stopPropagation()}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Mobile Navigation"
-          >
-            <div className="drawer-header">
-              <div className="drawer-brand">
-                <EpoClaimLogo size={32} showWordmark={true} />
-              </div>
+        <div className="landing-mobile-drawer" role="dialog" aria-label="Mobile Navigation">
+          <div className="mobile-drawer-status">
+            <span className={`mono-label ${engineOnline ? "text-emerald" : "text-muted"}`}>
+              {engineChecking ? "CHECKING ENGINE..." : engineOnline ? "● ENGINE ONLINE" : "○ ENGINE OFFLINE"}
+            </span>
+            <span className="mono-label">
+              {tavilyStatus?.available ? "● LIVE WEB" : "○ LIVE WEB"}
+            </span>
+          </div>
+          <div className="mobile-drawer-links">
+            {navItems.map((item) => (
               <button
+                key={item.id}
                 type="button"
-                className="drawer-close-btn"
-                onClick={() => setMobileMenuOpen(false)}
-                aria-label="Close menu"
+                className="mobile-drawer-link"
+                onClick={() => handleNavClick(item)}
               >
-                ✕
+                {item.label}
               </button>
-            </div>
-
-            <nav className="drawer-nav-list" aria-label="Mobile Main Navigation">
-              {navItems.map((item) => {
-                if (item.isExternal) {
-                  return (
-                    <a
-                      key={item.id}
-                      href={item.href}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="drawer-nav-item external"
-                      onClick={() => setMobileMenuOpen(false)}
-                    >
-                      <span>{item.label}</span>
-                    </a>
-                  );
-                }
-
-                if (item.id === "extension") {
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      className="drawer-nav-item extension-item"
-                      onClick={() => {
-                        item.action?.();
-                        setMobileMenuOpen(false);
-                      }}
-                    >
-                      <ChromeIcon size={18} />
-                      <span>{item.label}</span>
-                    </button>
-                  );
-                }
-
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className="drawer-nav-item"
-                    onClick={() => {
-                      item.action?.();
-                      setMobileMenuOpen(false);
-                    }}
-                  >
-                    <span>{item.label}</span>
-                    <span className="drawer-item-arrow">➔</span>
-                  </button>
-                );
-              })}
-            </nav>
-
-            {/* Mobile Drawer Telemetry Status Card */}
-            <div className="drawer-telemetry-box">
-              <div className="drawer-status-row">
-                <span className={`drawer-status-dot ${engineOnline ? "online" : "offline"}`} />
-                <span className="drawer-status-title">
-                  {engineOnline ? "VERIFICATION ENGINE ONLINE" : "ENGINE OFFLINE"}
-                </span>
-              </div>
-              <p className="drawer-status-meta mono-label">
-                {tavilyStatus?.configured
-                  ? `Tavily Search: ${tavilyStatus.available ? "available" : "unavailable"}`
-                  : "Dense local retrieval corpus active"}
-              </p>
-              <div className="drawer-quick-cta-row">
-                <button
-                  type="button"
-                  className="drawer-action-btn primary"
-                  onClick={() => {
-                    onNavigate("analyzer");
-                    setMobileMenuOpen(false);
-                  }}
-                >
-                  Verify an Answer ➔
-                </button>
-              </div>
-            </div>
+            ))}
+            <button
+              type="button"
+              className="mobile-drawer-link"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onOpenExtensionModal();
+              }}
+            >
+              <ChromeIcon size={16} />
+              <span>Chrome Extension</span>
+            </button>
+            <button
+              type="button"
+              className="mobile-drawer-cta"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onNavigate("analyzer");
+              }}
+            >
+              Get Started →
+            </button>
           </div>
         </div>
       )}
