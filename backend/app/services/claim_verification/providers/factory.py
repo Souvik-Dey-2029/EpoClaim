@@ -27,13 +27,27 @@ def get_configured_semantic_provider(
 
     if settings.enable_llm_semantic_assessment:
         if settings.groq_api_key:
+            is_gemini_key = settings.groq_api_key.strip().startswith("AIza")
+            base_url = (
+                "https://generativelanguage.googleapis.com/v1beta/openai"
+                if is_gemini_key
+                else settings.groq_base_url
+            )
+            model = (
+                "gemini-2.5-flash"
+                if is_gemini_key
+                else settings.groq_model
+            )
             provider = BifrostSemanticProvider(
-                base_url=settings.groq_base_url,
-                model=settings.groq_model,
-                api_key=settings.groq_api_key,
+                base_url=base_url,
+                model=model,
+                api_key=settings.groq_api_key.strip(),
             )
             if provider.is_available:
-                logger.info("Direct Groq semantic provider enabled and available.")
+                logger.info(
+                    "Direct %s semantic provider enabled and available.",
+                    "Gemini" if is_gemini_key else "Groq",
+                )
                 return provider
         else:
             logger.warning(
