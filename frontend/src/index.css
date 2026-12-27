@@ -11056,8 +11056,8 @@ html, body {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 320px;
-  height: 320px;
+  width: clamp(220px, 28vh, 300px);
+  height: clamp(220px, 28vh, 300px);
   z-index: 5;
   pointer-events: none;
   transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
@@ -11235,7 +11235,7 @@ html, body {
 }
 
 .stage-center-spacer {
-  height: 240px;
+  height: clamp(140px, 22vh, 220px);
   width: 100%;
   pointer-events: none;
 }
