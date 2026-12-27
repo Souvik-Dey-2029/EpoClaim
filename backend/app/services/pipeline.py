@@ -253,6 +253,13 @@ class EpoClaimPipeline:
                 "dense_retrieval": self.dense.model_name,
                 "nli_reranker": self.reranker.model_name,
             },
+            "semantic_judge": {
+                "provider": self.verifier.semantic_provider.provider_name if hasattr(self.verifier, "semantic_provider") else "unknown",
+                "available": self.verifier.semantic_provider.is_available if hasattr(self.verifier, "semantic_provider") else False,
+                "model": getattr(self.verifier.semantic_provider, "_model", None),
+                "base_url": getattr(self.verifier.semantic_provider, "_base_url", None),
+                "api_key_configured": bool(getattr(self.verifier.semantic_provider, "_api_key", None)),
+            },
             "reference_date": ref_dt.isoformat() if ref_dt else None,
         }
 
