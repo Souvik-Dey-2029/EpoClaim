@@ -11053,8 +11053,8 @@ html, body {
    Persistent visual center of gravity throughout the continuous journey
    ────────────────────────────────────────────────────────────────────────── */
 .film-hourglass-anchor {
-  position: absolute;
-  top: 50%;
+  position: fixed;
+  top: 50vh;
   left: 50%;
   width: clamp(220px, 28vh, 300px);
   height: clamp(220px, 28vh, 300px);
@@ -11235,7 +11235,7 @@ html, body {
 }
 
 .stage-center-spacer {
-  height: clamp(140px, 22vh, 220px);
+  height: clamp(120px, 16vh, 180px);
   width: 100%;
   pointer-events: none;
 }
@@ -12551,11 +12551,11 @@ html, body {
 }
 
 .cinematic-film-container.mode-accessible-stacked .film-hourglass-anchor {
-  position: relative;
-  top: auto;
-  left: auto;
-  transform: none !important;
-  margin: 0 auto;
+  position: fixed;
+  top: 50vh;
+  left: 50%;
+  transform: translate(-50%, -50%) !important;
+  margin: 0;
 }
 
 /* ──────────────────────────────────────────────────────────────────────────
