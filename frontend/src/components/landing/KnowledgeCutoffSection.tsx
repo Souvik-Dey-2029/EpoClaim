@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { usePaperExpansion } from "./usePaperExpansion";
@@ -7,121 +7,127 @@ gsap.registerPlugin(ScrollTrigger);
 
 export function KnowledgeCutoffSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
-  const [progress, setProgress] = useState(0);
+  const markerRef = useRef<HTMLDivElement | null>(null);
+
   usePaperExpansion(sectionRef);
 
   useEffect(() => {
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReducedMotion || !sectionRef.current) {
-      setProgress(1);
-      return;
-    }
+    const section = sectionRef.current;
+    const marker = markerRef.current;
+    if (!section) return;
+
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    if (prefersReducedMotion) return;
 
     const ctx = gsap.context(() => {
-      ScrollTrigger.create({
-        trigger: sectionRef.current,
-        start: "top 65%",
-        end: "bottom 55%",
-        scrub: 0.4,
-        onUpdate: (self) => {
-          setProgress(self.progress);
+      gsap.from(".cine-s1-reveal", {
+        x: -28,
+        opacity: 0,
+        duration: 0.75,
+        stagger: 0.1,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: section,
+          start: "top 72%",
+          once: true,
         },
       });
-    }, sectionRef);
+
+      if (marker) {
+        gsap.fromTo(
+          marker,
+          { left: "12%" },
+          {
+            left: "88%",
+            ease: "none",
+            scrollTrigger: {
+              trigger: section,
+              start: "top 60%",
+              end: "bottom 40%",
+              scrub: 0.6,
+            },
+          }
+        );
+      }
+    }, section);
 
     return () => ctx.revert();
   }, []);
-
-  const isShifted = progress > 0.48;
 
   return (
     <section
       ref={sectionRef}
       id="knowledge-cutoff"
       className="cine-section cine-cutoff-section"
-      aria-labelledby="cutoff-heading"
+      aria-label="Temporal Invalidity"
     >
-      <div className="cine-container cine-paper-frame">
-        <div className="cine-section-header">
-          <div className="cine-eyebrow" data-motion="eyebrow">01 / THE PROBLEM</div>
-          <h2 id="cutoff-heading" className="cine-section-title">
-            <span data-motion="headline-left">TRUE THEN.</span>
-            <span className="cine-text-muted" data-motion="headline-right">WRONG NOW?</span>
-          </h2>
-          <p className="cine-section-desc" data-motion="description">
-            An answer can be perfectly correct when generated and dangerously outdated
-            months later. Traditional fact-checking often misses the moment when
-            information changes.
-          </p>
-        </div>
-
-        {/* Interactive Editorial Comparison */}
-        <div className="cine-cutoff-stage">
-          <div className="cine-illustrative-badge">
-            ILLUSTRATIVE EXAMPLE • TEMPORAL DRIFT SIMULATION
-          </div>
-
-          <div className="cine-comparison-grid">
-            {/* Left: Original AI Answer */}
-            <article
-              className={`cine-compare-panel ${!isShifted ? "is-active" : "is-historical"}`}
-            >
-              <div className="cine-panel-top">
-                <span className="mono-label">ORIGINAL AI ANSWER</span>
-                <span className="cine-status-tag tag-emerald">VALID AT GENERATION</span>
-              </div>
-              <div className="cine-panel-timestamp mono-label">
-                CAPTURED • NOV 2023
-              </div>
-              <blockquote className="cine-panel-quote">
-                &ldquo;The organization&rsquo;s interim leadership is currently overseeing
-                operations following the recent executive transition.&rdquo;
-              </blockquote>
-              <div className="cine-panel-meta">
-                <span className="mono-label">MODEL CUTOFF SNAPSHOT</span>
-                <span className="cine-meta-value">Accurate at T₀</span>
-              </div>
-            </article>
-
-            {/* Center: Cinematic Timeline & Moving Marker */}
-            <div className="cine-timeline-bridge" aria-hidden="true">
-              <div className="cine-timeline-track">
-                <div
-                  className="cine-timeline-fill"
-                  style={{ height: `${Math.round(progress * 100)}%` }}
-                />
-                <div
-                  className="cine-timeline-marker"
-                  style={{ top: `${Math.round(progress * 100)}%` }}
-                >
-                  <span className="cine-marker-pulse" />
-                </div>
-              </div>
-              <div className="cine-timeline-label mono-label">
-                {isShifted ? "REALITY SHIFTED" : "TIME ELAPSING"}
-              </div>
+      <div className="cine-paper-surface">
+        <div className="cine-flow-grid">
+          {/* Left: Narrative */}
+          <div className="cine-copy-column">
+            <div className="cine-section-index mono-label cine-s1-reveal">
+              01 / THE PROBLEM
             </div>
 
-            {/* Right: Current Reality */}
-            <article
-              className={`cine-compare-panel ${isShifted ? "is-active is-shifted" : ""}`}
-            >
-              <div className="cine-panel-top">
-                <span className="mono-label">CURRENT REALITY</span>
-                <span className="cine-status-tag tag-violet">TEMPORAL CHANGE DETECTED</span>
+            <h2 className="cine-section-headline cine-s1-reveal">
+              <span>TRUE THEN.</span>
+              <span className="cine-headline-accent">WRONG NOW?</span>
+            </h2>
+
+            <p className="cine-section-copy cine-s1-reveal">
+              An answer can be correct when generated and dangerously outdated
+              months later. EpoClaim investigates the moment when information
+              changes.
+            </p>
+          </div>
+
+          {/* Center-Left: Hourglass Reserve */}
+          <div className="cine-hourglass-gap" aria-hidden="true" />
+
+          {/* Right: Side-by-Side Temporal Comparison */}
+          <div className="cine-timeline-panel cine-s1-reveal">
+            <div className="cine-timeline-header">
+              <span className="mono-label">TEMPORAL DRIFT</span>
+              <span className="cine-demo-badge mono-label">
+                ILLUSTRATIVE DEMO
+              </span>
+            </div>
+
+            <div className="cine-timeline-states">
+              <div className="cine-state-block">
+                <div className="cine-state-label mono-label">
+                  ORIGINAL AI ANSWER
+                </div>
+                <p className="cine-state-text">
+                  “The iPhone 16 Pro Max is Apple&apos;s latest flagship.”
+                </p>
+                <span className="cine-state-meta mono-label">
+                  GENERATED: JAN 2025
+                </span>
               </div>
-              <div className="cine-panel-timestamp mono-label">
-                VERIFIED • PRESENT DAY
+
+              <div className="cine-time-passes">
+                <span className="mono-label">TIME PASSES</span>
+                <div className="cine-timeline-track-wrap">
+                  <div className="cine-timeline-track" />
+                  <div ref={markerRef} className="cine-timeline-marker" />
+                </div>
               </div>
-              <blockquote className="cine-panel-quote">
-                &ldquo;Permanent executive leadership was reinstated shortly after,
-                superseding the interim appointment.&rdquo;
-              </blockquote>
-              <div className="cine-panel-meta">
-                <span className="mono-label">NEW EVIDENCE</span>
-                <span className="cine-meta-value">Superseded at T₁</span>
+
+              <div className="cine-state-block cine-state-current">
+                <div className="cine-state-label mono-label">
+                  CURRENT REALITY
+                </div>
+                <p className="cine-state-text">
+                  “Apple has since released the iPhone 17 Pro Max.”
+                </p>
+                <span className="cine-state-meta cine-meta-stale mono-label">
+                  UPDATED: SEP 2025
+                </span>
               </div>
-            </article>
+            </div>
           </div>
         </div>
       </div>

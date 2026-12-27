@@ -3,6 +3,7 @@ import type { BenchmarkReport } from "../types";
 import type { CircleOrigin } from "../motion/hooks";
 import { CinematicLoader } from "./landing/CinematicLoader";
 import { CinematicHourglassController } from "./landing/CinematicHourglassController";
+import { TemporalFilament } from "./landing/TemporalFilament";
 import { HeroSection } from "./landing/HeroSection";
 import { KnowledgeCutoffSection } from "./landing/KnowledgeCutoffSection";
 import { ForensicEngineSection } from "./landing/ForensicEngineSection";
@@ -39,6 +40,10 @@ export function CinematicScrollLanding({
     <div ref={rootRef} className="cine-landing-root">
       {!loaderDone && <CinematicLoader onComplete={() => setLoaderDone(true)} />}
 
+      {/* Continuous emerald filament travelling from Hero to Footer */}
+      <TemporalFilament containerRef={rootRef} />
+
+      {/* Persistent 3D hourglass travelling across sections */}
       <CinematicHourglassController containerRef={rootRef} />
 
       <HeroSection

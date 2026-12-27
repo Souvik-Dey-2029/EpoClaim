@@ -1,5 +1,5 @@
-import { useRef } from "react";
-import { usePaperExpansion } from "./usePaperExpansion";
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
 import { ChromeIcon } from "../ChromeExtensionModal";
 import type { CircleOrigin } from "../../motion/hooks";
 
@@ -15,9 +15,68 @@ export function HeroSection({
   onExploreEngine,
 }: HeroSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
-  usePaperExpansion(sectionRef, { immediate: true, delay: 0.35 });
 
-  const handlePrimaryClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    if (prefersReducedMotion) return;
+
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+
+      tl.from(".cine-hero-eyebrow", {
+        y: 16,
+        opacity: 0,
+        duration: 0.6,
+        delay: 0.15,
+      })
+        .from(
+          ".cine-hero-line-inner",
+          {
+            yPercent: 110,
+            duration: 0.85,
+            stagger: 0.12,
+          },
+          "-=0.35"
+        )
+        .from(
+          ".cine-hero-copy",
+          {
+            y: 20,
+            opacity: 0,
+            duration: 0.65,
+          },
+          "-=0.4"
+        )
+        .from(
+          ".cine-hero-actions .cine-btn",
+          {
+            y: 16,
+            opacity: 0,
+            duration: 0.55,
+            stagger: 0.1,
+          },
+          "-=0.35"
+        )
+        .from(
+          ".cine-scroll-indicator",
+          {
+            opacity: 0,
+            y: 10,
+            duration: 0.5,
+          },
+          "-=0.2"
+        );
+    }, el);
+
+    return () => ctx.revert();
+  }, []);
+
+  const handleLaunch = (e: React.MouseEvent<HTMLButtonElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     onLaunchAnalyzer({
       x: rect.left + rect.width / 2,
@@ -29,67 +88,66 @@ export function HeroSection({
     <section
       ref={sectionRef}
       id="hero"
-      className="cine-hero-section"
+      className="cine-section cine-hero-section"
       aria-label="EpoClaim Temporal Verification Engine"
     >
-      <div className="cine-hero-stage cine-paper-frame">
-        {/* Top Headline */}
-        <h1 className="cine-hero-headline-top" data-motion="headline-left">
-          AI ANSWERS AGE.
-        </h1>
+      <div className="cine-editorial-grid cine-hero-grid">
+        {/* Left / Central Content Column */}
+        <div className="cine-hero-content">
+          <div className="cine-hero-eyebrow mono-label">
+            <span className="cine-eyebrow-dot" />
+            EPOCLAIM / TEMPORAL VERIFICATION ENGINE
+          </div>
 
-        {/* Center Spacer for Persistent 3D Hourglass */}
-        <div className="cine-hero-center-spacer" aria-hidden="true" />
+          <h1 className="cine-hero-headline">
+            <span className="cine-hero-line-mask">
+              <span className="cine-hero-line-inner">AI ANSWERS AGE.</span>
+            </span>
+            <span className="cine-hero-line-mask">
+              <span className="cine-hero-line-inner cine-headline-accent">
+                TRUTH SHOULD NOT.
+              </span>
+            </span>
+          </h1>
 
-        {/* Lower Headline */}
-        <h2 className="cine-hero-headline-bottom" data-motion="headline-right">
-          TRUTH SHOULD NOT.
-        </h2>
-
-        {/* Bottom Split Row: Description Left, CTAs Right */}
-        <div className="cine-hero-bottom-row">
-          <p className="cine-hero-desc-left" data-motion="description">
-            An answer can sound completely confident and still be temporally outdated.
-            EpoClaim deconstructs AI responses into atomic propositions, audits their
-            temporal validity intervals against live consensus, and restores grounded
-            truth.
+          <p className="cine-hero-copy">
+            AI answers can sound certain and still be temporally outdated.
+            EpoClaim investigates individual claims, retrieves evidence and
+            evaluates whether the information remains accurate.
           </p>
 
-          <div className="cine-hero-cta-group">
+          <div className="cine-hero-actions">
             <button
               type="button"
-              className="cine-btn-amber"
-              data-motion="cta"
-              onClick={handlePrimaryClick}
+              className="cine-btn cine-btn-primary"
+              onClick={handleLaunch}
             >
-              <span>Check an AI Answer</span>
-              <span aria-hidden="true">→</span>
+              CHECK AN AI ANSWER
             </button>
-
             <button
               type="button"
-              className="cine-btn-chrome"
-              data-motion="cta"
+              className="cine-btn cine-btn-secondary cine-btn-chrome"
               onClick={onOpenExtensionInstall}
             >
               <ChromeIcon size={16} />
-              <span>Add to Chrome</span>
-              <span className="cine-free-badge">FREE</span>
+              <span>ADD TO CHROME</span>
             </button>
           </div>
         </div>
 
-        {/* Bottom-Center Scroll Pill */}
-        <button
-          type="button"
-          className="cine-scroll-pill"
-          data-motion="cta"
-          onClick={onExploreEngine}
-        >
-          <span>SCROLL TO INVESTIGATE</span>
-          <span aria-hidden="true">↓</span>
-        </button>
+        {/* Right Visual Reserve for Persistent 3D Hourglass */}
+        <div className="cine-visual-reserve" aria-hidden="true" />
       </div>
+
+      <button
+        type="button"
+        className="cine-scroll-indicator"
+        onClick={onExploreEngine}
+        aria-label="Scroll to explore temporal verification"
+      >
+        <span className="mono-label">SCROLL TO INVESTIGATE</span>
+        <span className="cine-scroll-line" />
+      </button>
     </section>
   );
 }

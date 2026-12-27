@@ -12,6 +12,7 @@ import { DeveloperHubView } from "./components/DeveloperHubView";
 import { MobileAnalyzerPage } from "./components/mobile/MobileAnalyzerPage";
 import { MobileBenchmarkPage } from "./components/mobile/MobileBenchmarkPage";
 import { MobileDeveloperPage } from "./components/mobile/MobileDeveloperPage";
+import { MobileBottomNav } from "./components/mobile/MobileBottomNav";
 import { EngineStartupModal } from "./components/EngineStartupModal";
 import { ChromeExtensionModal } from "./components/ChromeExtensionModal";
 import { CHROME_EXTENSION_STORE_URL } from "./config";
@@ -428,6 +429,14 @@ export function App() {
             navigateTo("analyzer");
           }}
         />
+
+        {/* Dedicated Mobile Bottom Navigation */}
+        {isMobile && (
+          <MobileBottomNav
+            currentRoute={currentRoute}
+            onNavigate={(route) => navigateTo(route)}
+          />
+        )}
       </div>
     </div>
   );

@@ -1294,3 +1294,47 @@ input:checked + .slider:before {
     padding: 0.55rem 0.75rem;
   }
 }
+
+/* 7. Unified EpoClaim Forensic Identity Polish */
+.panel-container {
+  background:
+    radial-gradient(circle at 12% 0%, rgba(16, 185, 129, 0.14) 0%, transparent 48%),
+    radial-gradient(circle at 95% 18%, rgba(23, 67, 50, 0.42) 0%, transparent 55%),
+    linear-gradient(180deg, #071b14 0%, #05130e 100%);
+}
+
+.panel-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(7, 27, 20, 0.86);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  margin: -0.85rem -0.85rem 0;
+  padding: 0.8rem 0.85rem 0.7rem;
+  border-bottom: 1px solid rgba(240, 229, 206, 0.1);
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--color-emerald-bright);
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(5, 19, 14, 0.6);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(52, 211, 153, 0.25);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(52, 211, 153, 0.45);
+}

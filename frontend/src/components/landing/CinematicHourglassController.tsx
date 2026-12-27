@@ -18,13 +18,11 @@ export function CinematicHourglassController({
   containerRef,
 }: CinematicHourglassControllerProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
-  const orbitRef = useRef<SVGSVGElement | null>(null);
 
   useEffect(() => {
     const root = containerRef.current;
     const stage = stageRef.current;
-    const orbit = orbitRef.current;
-    if (!root || !stage || !orbit) return;
+    if (!root || !stage) return;
 
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (prefersReducedMotion) return;
@@ -40,63 +38,54 @@ export function CinematicHourglassController({
         ease: "power3.out",
       });
 
-      // Continuous scroll-linked storytelling timeline
+      // Continuous scroll-linked storytelling timeline that settles and stops at Final CTA
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: root,
           start: "top top",
-          end: "bottom bottom",
+          endTrigger: "#final-cta",
+          end: "center center",
           scrub: 0.85,
         },
       });
 
-      // 1. Hero -> Knowledge Cutoff (moves sideways to the right, 180-deg revolution)
+      // 1. Hero (right) -> Section 01 (open center-left gap between copy & cards)
       tl.to(stage, {
-        xPercent: isMobile ? 0 : 32,
-        yPercent: -4,
-        scale: isMobile ? 0.72 : 0.82,
-        rotation: 180,
-        duration: 0.25,
+        xPercent: isMobile ? 0 : -185,
+        yPercent: 0,
+        scale: isMobile ? 0.72 : 0.78,
+        rotation: 4,
+        duration: 0.22,
         ease: "none",
       })
-        // 2. Knowledge Cutoff -> Forensic Engine (moves sideways to the left, 3D investigation)
+        // 2. Section 01 -> Section 02 (open center-left gap)
         .to(stage, {
-          xPercent: isMobile ? 0 : -34,
-          yPercent: 2,
-          scale: isMobile ? 0.7 : 0.8,
-          rotation: 270,
-          duration: 0.25,
+          xPercent: isMobile ? 0 : -185,
+          yPercent: 0,
+          scale: isMobile ? 0.7 : 0.78,
+          rotation: -3,
+          duration: 0.26,
           ease: "none",
         })
-        // 3. Forensic Engine -> Verdict System (moves sideways to the right, verification orbit)
+        // 3. Section 02 -> Section 03 (open center-left gap)
         .to(stage, {
-          xPercent: isMobile ? 0 : 34,
-          yPercent: -2,
-          scale: isMobile ? 0.72 : 0.82,
-          rotation: 360,
-          duration: 0.25,
+          xPercent: isMobile ? 0 : -185,
+          yPercent: 0,
+          scale: isMobile ? 0.72 : 0.78,
+          rotation: 3,
+          duration: 0.26,
           ease: "none",
         })
-        // 4. Verdict System -> Final CTA (stays sideways on the right, framing the CTA)
+        // 4. Section 03 -> Final CTA (sweeps back to the right)
         .to(stage, {
-          xPercent: isMobile ? 0 : 34,
-          yPercent: -4,
-          scale: isMobile ? 0.76 : 0.88,
-          rotation: 360,
-          duration: 0.25,
+          xPercent: isMobile ? 0 : 0,
+          yPercent: 0,
+          scale: isMobile ? 0.76 : 0.9,
+          rotation: 0,
+          duration: 0.26,
           ease: "none",
         });
 
-      // Orbital ring scale breathing across sections
-      gsap.to(orbit, {
-        scale: 1.18,
-        scrollTrigger: {
-          trigger: root,
-          start: "top top",
-          end: "bottom bottom",
-          scrub: 1,
-        },
-      });
     }, root);
 
     return () => ctx.revert();
@@ -105,58 +94,6 @@ export function CinematicHourglassController({
   return (
     <div className="cine-persistent-hourglass-layer" aria-hidden="true">
       <div ref={stageRef} className="cine-hourglass-stage">
-        <svg
-          ref={orbitRef}
-          className="cine-orbital-svg"
-          viewBox="0 0 520 520"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <defs>
-            <linearGradient id="orbitGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#16D6A0" stopOpacity="0.55" />
-              <stop offset="50%" stopColor="#9CEBD0" stopOpacity="0.18" />
-              <stop offset="100%" stopColor="#8D62D8" stopOpacity="0.4" />
-            </linearGradient>
-            <linearGradient id="orbitGrad2" x1="100%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#9CEBD0" stopOpacity="0.35" />
-              <stop offset="100%" stopColor="#16D6A0" stopOpacity="0.08" />
-            </linearGradient>
-          </defs>
-          <g className="cine-orbit-ring-1">
-            <ellipse
-              cx="260"
-              cy="260"
-              rx="236"
-              ry="94"
-              transform="rotate(-22 260 260)"
-              stroke="url(#orbitGrad1)"
-              strokeWidth="1.2"
-            />
-            <circle cx="476" cy="176" r="3" fill="#16D6A0" />
-          </g>
-          <g className="cine-orbit-ring-2">
-            <ellipse
-              cx="260"
-              cy="260"
-              rx="204"
-              ry="80"
-              transform="rotate(26 260 260)"
-              stroke="url(#orbitGrad2)"
-              strokeWidth="1"
-              strokeDasharray="4 6"
-            />
-            <circle cx="78" cy="174" r="2.5" fill="#9CEBD0" />
-          </g>
-          <circle
-            cx="260"
-            cy="260"
-            r="152"
-            stroke="rgba(22, 214, 160, 0.14)"
-            strokeWidth="1"
-          />
-        </svg>
-
         <div className="cine-hourglass-canvas-wrap">
           <TemporalHourglass3D />
         </div>

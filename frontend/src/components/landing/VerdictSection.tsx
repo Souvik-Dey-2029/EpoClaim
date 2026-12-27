@@ -1,103 +1,131 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { usePaperExpansion } from "./usePaperExpansion";
 
-const VERDICT_PANELS = [
+gsap.registerPlugin(ScrollTrigger);
+
+const VERDICT_CATEGORIES = [
   {
-    key: "SUPPORTED",
-    title: "SUPPORTED",
-    symbol: "✓",
-    accent: "#4ade80",
-    bg: "rgba(16, 75, 45, 0.25)",
-    border: "rgba(74, 222, 128, 0.3)",
-    description: "Corroborated by current primary evidence with no temporal conflict.",
+    code: "01",
+    label: "SUPPORTED",
+    tone: "supported",
+    description: "Backed by reliable evidence.",
   },
   {
-    key: "CONTRADICTED",
-    title: "CONTRADICTED",
-    symbol: "✗",
-    accent: "#fca5a5",
-    bg: "rgba(127, 29, 29, 0.28)",
-    border: "rgba(248, 113, 113, 0.35)",
-    description: "Directly refuted by authoritative sources at the time of verification.",
+    code: "02",
+    label: "CONTRADICTED",
+    tone: "contradicted",
+    description: "Refuted by credible sources.",
   },
   {
-    key: "PARTIALLY_SUPPORTED",
-    title: "PARTIALLY SUPPORTED",
-    symbol: "◐",
-    accent: "#fde047",
-    bg: "rgba(161, 98, 7, 0.24)",
-    border: "rgba(250, 204, 21, 0.3)",
-    description: "Contains accurate elements alongside unverified or nuanced details.",
+    code: "03",
+    label: "PARTIALLY SUPPORTED",
+    tone: "partial",
+    description: "Mixed or incomplete support.",
   },
   {
-    key: "OUTDATED",
-    title: "OUTDATED",
-    symbol: "⏳",
-    accent: "#f87171",
-    bg: "rgba(153, 27, 27, 0.28)",
-    border: "rgba(248, 113, 113, 0.38)",
-    description: "Was accurate at generation, but has since been superseded by newer events.",
+    code: "04",
+    label: "OUTDATED",
+    tone: "outdated",
+    description: "Was true earlier but no longer current.",
   },
   {
-    key: "INSUFFICIENT_EVIDENCE",
-    title: "INSUFFICIENT EVIDENCE",
-    symbol: "⊘",
-    accent: "#d6d3d1",
-    bg: "rgba(68, 64, 60, 0.28)",
-    border: "rgba(168, 162, 158, 0.28)",
-    description: "Available web evidence cannot conclusively confirm or refute the claim.",
+    code: "05",
+    label: "INSUFFICIENT EVIDENCE",
+    tone: "insufficient",
+    description: "Not enough reliable information.",
   },
 ];
 
 export function VerdictSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
+
   usePaperExpansion(sectionRef);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    if (prefersReducedMotion) return;
+
+    const ctx = gsap.context(() => {
+      gsap.from(".cine-s3-reveal", {
+        y: 24,
+        opacity: 0,
+        duration: 0.7,
+        stagger: 0.1,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: section,
+          start: "top 72%",
+          once: true,
+        },
+      });
+
+      gsap.from(".cine-verdict-card", {
+        y: 20,
+        opacity: 0,
+        duration: 0.5,
+        stagger: 0.08,
+        ease: "power2.out",
+        scrollTrigger: {
+          trigger: ".cine-verdict-grid",
+          start: "top 75%",
+          once: true,
+        },
+      });
+    }, section);
+
+    return () => ctx.revert();
+  }, []);
 
   return (
     <section
       ref={sectionRef}
-      id="verdicts"
+      id="verdict-categories"
       className="cine-section cine-verdict-section"
-      aria-labelledby="verdict-heading"
+      aria-label="EpoClaim Verdict Categories"
     >
-      <div className="cine-container cine-paper-frame">
-        <div className="cine-section-header">
-          <div className="cine-eyebrow" data-motion="eyebrow">03 / THE VERDICT</div>
-          <h2 id="verdict-heading" className="cine-section-title" data-motion="headline-left">
-            KNOW WHAT IS TRUE. NOW.
-          </h2>
-          <p className="cine-section-desc" data-motion="description">
-            EpoClaim distinguishes unsupported claims from genuinely outdated claims,
-            giving every proposition a precise, evidence-grounded classification.
-          </p>
-        </div>
+      <div className="cine-paper-surface">
+        <div className="cine-flow-grid">
+          {/* Left: Narrative */}
+          <div className="cine-copy-column">
+            <div className="cine-section-index mono-label cine-s3-reveal">
+              03 / THE VERDICT
+            </div>
 
-        <div className="cine-verdict-grid">
-          {VERDICT_PANELS.map((panel, idx) => (
-            <article
-              key={panel.key}
-              className="cine-verdict-panel"
-              data-motion={idx % 2 === 0 ? "alternate-left" : "alternate-right"}
-              style={{
-                borderColor: panel.border,
-                backgroundColor: panel.bg,
-              }}
-            >
-              <div className="cine-verdict-top">
-                <span
-                  className="cine-verdict-symbol"
-                  style={{ color: panel.accent, borderColor: panel.border }}
-                  aria-hidden="true"
-                >
-                  {panel.symbol}
-                </span>
-                <span className="cine-verdict-code mono-label" style={{ color: panel.accent }}>
-                  {panel.title}
-                </span>
+            <h2 className="cine-section-headline cine-s3-reveal">
+              KNOW WHAT IS TRUE.{" "}
+              <span className="cine-headline-accent">NOW.</span>
+            </h2>
+
+            <p className="cine-section-copy cine-s3-reveal">
+              A clear, evidence-backed verdict for each claim, not just a yes or
+              no.
+            </p>
+          </div>
+
+          {/* Center-Left: Hourglass Reserve */}
+          <div className="cine-hourglass-gap" aria-hidden="true" />
+
+          {/* Right: 5-Column Verdict Taxonomy */}
+          <div className="cine-verdict-grid" role="list">
+            {VERDICT_CATEGORIES.map((v) => (
+              <div
+                key={v.label}
+                className={`cine-verdict-card cine-tone-${v.tone}`}
+                role="listitem"
+              >
+                <span className="cine-verdict-dot" aria-hidden="true" />
+                <span className="cine-verdict-title">{v.label}</span>
+                <p className="cine-verdict-desc">{v.description}</p>
               </div>
-              <p className="cine-verdict-desc">{panel.description}</p>
-            </article>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
     </section>
