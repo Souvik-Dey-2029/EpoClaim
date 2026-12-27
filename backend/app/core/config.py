@@ -98,7 +98,7 @@ class Settings(BaseSettings):
     enable_llm_semantic_assessment: bool = Field(default=False, validation_alias=AliasChoices("ENABLE_LLM_SEMANTIC_ASSESSMENT", "EPOCLAIM_ENABLE_LLM_SEMANTIC_ASSESSMENT"))
     bifrost_base_url: str = Field(default="", validation_alias=AliasChoices("BIFROST_BASE_URL", "EPOCLAIM_BIFROST_BASE_URL"))
     bifrost_model: str = Field(default="gpt-4o-mini", validation_alias=AliasChoices("BIFROST_MODEL", "EPOCLAIM_BIFROST_MODEL"))
-    bifrost_api_key: str = Field(default="", validation_alias=AliasChoices("BIFROST_API_KEY", "EPOCLAIM_BIFROST_API_KEY"))
+    bifrost_api_key: str = Field(default="", validation_alias=AliasChoices("BIFROST_API_KEY", "EPOCLAIM_BIFROST_API_KEY", "GROQ_API_KEY"))
     bifrost_timeout_seconds: float = Field(default=30.0, validation_alias=AliasChoices("BIFROST_TIMEOUT_SECONDS", "EPOCLAIM_BIFROST_TIMEOUT_SECONDS"))
     bifrost_max_batch_evidence: int = 10
     bifrost_max_retries: int = Field(default=3, validation_alias=AliasChoices("BIFROST_MAX_RETRIES", "EPOCLAIM_BIFROST_MAX_RETRIES"))
